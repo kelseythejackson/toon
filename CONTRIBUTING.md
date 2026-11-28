@@ -1,7 +1,7 @@
 # Contributing to toon
 
 This is for working on toon itself: running the docs site and the checks, the docs' look and demos, and deploying and
-publishing. To *use* toon, start with the [README](README.md) or the docs at https://kelseythejackson.github.io/toon/.
+publishing. To *use* toon, start with the [README](README.md) or the docs at https://toon-principles.dev/.
 
 Before writing docs, demo text or changelog entries, read [`site/STYLE.md`](site/STYLE.md): voice, US spelling, terms,
 code samples and demo accessibility rules. Before finishing any change, run `npm run verify` (lint, type-check,
@@ -159,10 +159,12 @@ After changing a palette, run `npm run check:contrast`.
 CI runs both on every push and pull request, with the Node version from `.nvmrc`, one `npm ci` from the root lockfile (the docs site is a workspace), and Playwright's pinned Chromium (`CHECK_BROWSER=bundled`).
 
 **Deploy to GitHub Pages**
-This is set up already. If you fork toon or move the repository:
+Every push to `main` deploys the docs to https://toon-principles.dev/, the custom domain set in the repo's **Settings → Pages**. The workflow reads the address and base path from those settings when it builds, so after changing the domain, run the workflow again (**Actions → Deploy docs to GitHub Pages → Run workflow**, or `gh workflow run deploy-docs.yml`). Otherwise the live pages keep the old paths and load without their CSS.
+
+If you fork toon or move the repository:
 1. Push it to GitHub.
 2. In the repo, go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
-3. Push to `main`. The site appears at https://kelseythejackson.github.io/toon/. The workflow sets the base path automatically, and also handles a custom domain if you add one in the same settings page.
+3. Push to `main`. The site appears at `https://<your-user>.github.io/<repo>/`, or at your custom domain if you add one on the same settings page.
 
 To host on Netlify, Vercel or Cloudflare Pages instead, build from the repo root (the docs site is an npm workspace, so it needs the root install): leave the base/root directory empty, set the build command to `npm run docs:build` and the output directory to `site/dist`. Set `SITE_URL` (and `BASE_PATH` if the site isn't at `/`) in the host's environment variables.
 

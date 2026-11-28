@@ -29,6 +29,11 @@ Ink is `#1A1A1A`. In dark mode the outline, shadow, feet, mitts and speed lines 
 - `themed/cast-riso-light.svg`, `themed/cast-crayon-dark.svg`: the cast in two of the docs' site styles, using the demo token slots above.
 - `logo/toon-mark-{48,32,16}.svg`: Dot as the mark, redrawn for each size rather than scaled: the line and shadow get relatively thicker as it shrinks. 48px keeps the curl, 32px drops it, and 16px is two solid eyes with no brows or mouth (the one exception to the face rule below). `site/src/assets/toon-mark.svg` is a copy of the 48px mark.
 - `cast-sheet.png`: a preview of the moods, the logo marks and the line-ups.
+- `og-image.html`: the docs' share image (the picture that shows when someone posts a link to the site), 1200×630 in the home page's look. After editing it, or after changing the cast, render it to `site/public/og.png` from the repo root:
+  ```sh
+  node --input-type=module -e "import { chromium } from 'playwright'; const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1200, height: 630 } }); await p.goto('file://' + process.cwd() + '/brand/og-image.html'); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: 'site/public/og.png' }); await b.close();"
+  ```
+  The meta tags that point to it are in `site/astro.config.mjs` (`ogImage`).
 
 ## Rules that keep the cast friendly
 These address what made the old characters feel creepy.

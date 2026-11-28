@@ -147,7 +147,7 @@ Everything else (how to use each preset and function, live demos and runnable re
 | **CSS API / Canvas API** | Every class, custom property, function and option, including *Errors and debugging* |
 | **Accessibility** | The conformance statement: what toon does, what it leaves to you, how it's checked, known gaps |
 
-Read it at **https://kelseythejackson.github.io/toon/**, or run it locally (see [`CONTRIBUTING.md`](CONTRIBUTING.md)). The page sources are in `site/src/content/docs/`.
+Read it at **https://toon-principles.dev/**, or run it locally (see [`CONTRIBUTING.md`](CONTRIBUTING.md)). The page sources are in `site/src/content/docs/`.
 
 The demos are plain HTML files in `examples/` (`01-squash-and-stretch.html` … `12-appeal.html`, plus `recipes/`, `start/` and `html/`). They load the library by relative path, so they also open straight from disk.
 

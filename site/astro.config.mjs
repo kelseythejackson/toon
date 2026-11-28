@@ -15,9 +15,13 @@ try { process.loadEnvFile(new URL('../.env', import.meta.url)); } catch {}
 // Locally they default to the root so `npm run dev` just works. OUT_DIR lets `npm run check:site` build
 // into its own folder (dist-check/) without replacing your normal build in dist/.
 const base = (process.env.BASE_PATH || '/').replace(/\/?$/, '/');
+const site = process.env.SITE_URL || 'http://localhost:4321';
+// The share image for links on social media and chat apps (made from brand/og-image.html). Must be an absolute URL.
+const ogImage = new URL(`${base}og.png`, site).href;
+const ogAlt = 'toon: the 12 principles of animation for CSS and Canvas. Brick, Dot, Zip and Loop in a cartoon TV.';
 
 export default defineConfig({
-  site: process.env.SITE_URL || 'http://localhost:4321',
+  site,
   base,
   outDir: process.env.OUT_DIR || './dist',
   // Getting started was split into Install, Your first animation and the Guides; old links land on Install.
@@ -54,6 +58,13 @@ export default defineConfig({
       head: [
         { tag: 'script', content: motionScript },
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: `${base}apple-touch-icon.png` } },
+        // Starlight already sets og:title, og:description and twitter:card (summary_large_image); this adds the picture.
+        { tag: 'meta', attrs: { property: 'og:image', content: ogImage } },
+        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: ogAlt } },
+        { tag: 'meta', attrs: { name: 'twitter:image', content: ogImage } },
+        { tag: 'meta', attrs: { name: 'twitter:image:alt', content: ogAlt } },
       ],
       sidebar: [
         { label: 'Start here', items: ['install', 'first-animation', 'find-an-effect', 'everyday-html', 'recipes'] },
