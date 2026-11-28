@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Docs search: a misspelled word is corrected to the closest word in a name or page title ("sqash" finds Squash & stretch), and the dialog says so. A word that starts a principle's title makes that page the best match.
 - Docs: removed the "Edit this page" bar under each page title.
 - The docs moved to https://toon-principles.dev/. The package's homepage, the README and `CONTRIBUTING.md` link there.
 - Docs: a share image. Links to the docs on social media and in chat apps show a 1200×630 card with the title, tagline and cast (`og:image` and `twitter:image`, made from `brand/og-image.html`).

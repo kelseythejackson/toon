@@ -7,6 +7,8 @@
  *   Effect classes play on a small specimen in the card.
  * - Pages follow, from Pagefind: one row per matching section, with a prose excerpt. Code and demos aren't indexed
  *   (data-pagefind-ignore in Demo.astro, Recipe.astro and the rehype step in astro.config.mjs).
+ * - A misspelled word ("sqash") is corrected to the closest word in a name or page title first ("squash"), and the
+ *   dialog says so. A word that starts a principle's title ("squash") makes that page the best match.
  * - Before two letters it suggests names and starting pages; with nothing found it offers toon's own words.
  *
  * Keeps Starlight's trigger button, Ctrl/⌘+K shortcut and <site-search> element, so the header styles
@@ -57,6 +59,7 @@ const starts = [
         </section>
 
         <section class="ts-results" data-view="results" hidden>
+          <p class="ts-note ts-fixed" data-fixed hidden></p>
           <div data-best></div>
           <div class="ts-also" data-also hidden><span>Also matches</span><ul></ul></div>
           <h3 class="ts-heading" data-pages-heading hidden>Pages <span data-count></span></h3>
@@ -162,6 +165,34 @@ const starts = [
     const start = /^[a-z]/.test(text) ? '…' : '';
     return start + (/[.!?:)]\s*$/.test(text) ? html : html.replace(/[\s,;]*$/, '') + '…');
   };
+  // Typo tolerance: the words of every name and page title ("withSquash" gives "with" and "squash").
+  const words = (s: string) => s.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 4);
+  // Edit distance, counting a swap of two neighboring letters as one typo.
+  function typos(a: string, b: string, max: number) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+    for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[a.length][b.length];
+  }
+  // The query with each unknown word of 5+ letters swapped for the closest known one (1 typo, 2 from 8 letters).
+  function correct(raw: string, vocab: Set<string>) {
+    let changed = false;
+    const out = raw.replace(/[A-Za-z]{5,}/g, (w) => {
+      const lw = w.toLowerCase();
+      if (vocab.has(lw) || lw in SYNONYMS) return w;
+      const max = lw.length >= 8 ? 2 : 1;
+      let best = '', bestD = max + 1;
+      for (const v of vocab) { const t = typos(lw, v, max); if (t < bestD) { best = v; bestD = t; } }
+      if (!best) return w;
+      changed = true; return best;
+    });
+    return changed ? out : null;
+  }
   const chip = (kind: string) => `<span class="ts-kind" data-kind="${esc(kind)}">${esc(kind)}</span>`;
 
   class SiteSearch extends HTMLElement {
@@ -170,6 +201,7 @@ const starts = [
     input = this.querySelector<HTMLInputElement>('input[type=search]')!;
     status = this.querySelector<HTMLElement>('[data-status]')!;
     index: Promise<Index> | null = null;
+    vocab: Set<string> | null = null;
     pagefind: Promise<Pagefind | null> | null = null;
     run = 0;
     timer = 0;
@@ -240,15 +272,23 @@ const starts = [
 
     async search() {
       const run = ++this.run;
-      const raw = this.input.value.trim();
+      let raw = this.input.value.trim();
       if (raw.length < 2) { this.view('start'); this.status.textContent = ''; return; }
       const index = await this.index!;
       if (run !== this.run) return;
+      this.vocab ??= new Set([...index.names.flatMap((n) => words(n.name)), ...index.pages.flatMap((p) => words(p.title))]);
+      const typed = raw;
+      const fixed = correct(raw, this.vocab);
+      const fixedNote = this.querySelector<HTMLElement>('[data-fixed]')!;
+      fixedNote.hidden = !fixed;
+      if (fixed) { fixedNote.innerHTML = `Showing results for <b>${esc(fixed)}</b>, not “${esc(typed)}”.`; raw = fixed; }
 
-      // Best match: an exact name, then an exact page title. Partial names become "Also matches".
+      // Best match: an exact name, then an exact page title, then a principle whose title starts with the word
+      // ("squash" → Squash & stretch). Partial names become "Also matches".
       const q = norm(raw), qs = stripName(raw);
       const exact = index.names.find((n) => norm(n.name) === q) ?? index.names.find((n) => stripName(n.name) === qs);
-      const page = exact ? undefined : index.pages.find((p) => p.title.toLowerCase() === q);
+      const page = exact ? undefined : index.pages.find((p) => p.title.toLowerCase() === q)
+        ?? (q.length >= 4 ? index.pages.find((p) => p.kind === 'Principle' && new RegExp(`^${q.replace(/[^\w ]/g, '')}\\b`).test(p.title.toLowerCase())) : undefined);
       const also = qs.length < 3 ? [] : index.names
         .filter((n) => n !== exact && stripName(n.name).includes(qs))
         .sort((a, b) => Number(!stripName(a.name).startsWith(qs)) - Number(!stripName(b.name).startsWith(qs)))
@@ -290,10 +330,10 @@ const starts = [
       heading.hidden = !list.length;
       this.querySelector('[data-count]')!.textContent = `${list.length} ${list.length === 1 ? 'section' : 'sections'}`;
 
-      if (!exact && !page && !also.length && !list.length && note.hidden) return this.renderNone(raw);
+      if (!exact && !page && !also.length && !list.length && note.hidden) return this.renderNone(typed);
       this.view('results');
       const best = exact?.name ?? page?.title;
-      this.status.textContent = [best && `Best match: ${best}.`, `${list.length} page ${list.length === 1 ? 'section' : 'sections'}.`].filter(Boolean).join(' ');
+      this.status.textContent = [fixed && `Showing results for ${fixed}.`, best && `Best match: ${best}.`, `${list.length} page ${list.length === 1 ? 'section' : 'sections'}.`].filter(Boolean).join(' ');
     }
 
     renderBest(n?: NameEntry, p?: PageEntry) {
@@ -379,6 +419,8 @@ const starts = [
   .toon-search .ts-heading { margin: 0; font: 800 .9375rem var(--font-body); color: var(--on-night); }
   .toon-search .ts-heading span { font-weight: 500; font-size: .8125rem; color: var(--night-muted); margin-inline-start: .375rem; }
   .toon-search .ts-note { margin: 0; color: var(--night-muted); font-size: 1rem; }
+  .toon-search .ts-fixed { margin-bottom: .75rem; }
+  .toon-search .ts-fixed b { color: var(--on-night); }
   .toon-search ul, .toon-search ol { list-style: none; margin: 0; padding: 0; }
 
   /* Suggestion chips */
