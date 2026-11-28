@@ -95,7 +95,7 @@ site/                          Astro Starlight docs site
 ├── scripts/sync.mjs           copies ../src and ../examples into public/toon/ before dev/build
 └── src/
     ├── components/            Demo.astro embeds an example page as <toon-demo> (shadow root, own clock), drawn as a TV;
-    │                          Header, PageFrame, SiteFooter, PageTitle, EditLink and ThemeSelect override Starlight's
+    │                          Header, PageFrame, SiteFooter, PageTitle and ThemeSelect override Starlight's
     ├── styles/saturday.css    the site's look (see "The Saturday morning look" below)
     ├── llms.ts, pages/        /llms.txt and /llms-full.txt: the docs as plain text for AI agents
     ├── searchIndex.ts         /search-index.json: API names and pages the search answers directly (components/Search.astro)
@@ -123,7 +123,7 @@ The docs and the standalone demos share one look, Saturday morning (Figma: Toon 
   - `Header.astro`: the global nav (logo, Principles, Find an effect, Recipes, API, Get started, search, light/dark).
   - `PageFrame.astro`: a copy of Starlight 0.42.10's, plus `<SiteFooter />` after the page. When you upgrade Starlight, copy its `PageFrame.astro` again and keep that line.
   - `SiteFooter.astro`: the footer band.
-  - `PageTitle.astro`: the title, the page's `description` as a lede, and an "Edit this page" bar (URL from `editLink.baseUrl`). `EditLink.astro` is empty, so the footer doesn't repeat the link.
+  - `PageTitle.astro`: the title and the page's `description` as a lede. The docs have no "Edit this page" links (`editLink` isn't set).
   - `Demo.astro`: the TV's control row ("Now showing", Pause, Open ↗). Given code (from `Recipe.astro`), it becomes one result-and-code block: the example on the screen with a resize handle, the code in a drawer opened with Show code, and a toolbar with Replay (for one-shot presets), Pause, Slow motion (`--toon-tempo: 4` and the demo's clock at 0.25×) and Open.
   - `ThemeSelect.astro`: the light/dark switch. The palette picker is still there, but hidden.
 - **Code blocks** use Expressive Code's dark (Night Owl) colors in both modes on a navy panel: `saturday.css` swaps the dark colors in for light mode. Setting `themes` in `ec.config.mjs` instead breaks the API pages' code stylesheet in the build.

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Docs: removed the "Edit this page" bar under each page title.
 - The docs moved to https://toon-principles.dev/. The package's homepage, the README and `CONTRIBUTING.md` link there.
 - Docs: a share image. Links to the docs on social media and in chat apps show a 1200×630 card with the title, tagline and cast (`og:image` and `twitter:image`, made from `brand/og-image.html`).
 - Docs: code blocks' copy buttons are visible again. Their icon was navy on the navy block, and they only appeared on hover; now they're light and always shown.

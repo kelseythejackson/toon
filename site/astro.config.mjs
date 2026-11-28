@@ -47,12 +47,10 @@ export default defineConfig({
       ],
       components: {
         Header: './src/components/Header.astro', ThemeSelect: './src/components/ThemeSelect.astro',
-        PageTitle: './src/components/PageTitle.astro', EditLink: './src/components/EditLink.astro',
+        PageTitle: './src/components/PageTitle.astro',
         PageFrame: './src/components/PageFrame.astro', Hero: './src/components/Hero.astro',
         Search: './src/components/Search.astro',
       },
-      // "Edit this page" (components/PageTitle.astro) opens the page's source on GitHub.
-      editLink: { baseUrl: 'https://github.com/kelseythejackson/toon/edit/main/site/' },
       // Code block options (wrapping, collapsible setup lines) are in ec.config.mjs.
       // favicon.svg (Starlight's default) switches its outline for dark tabs; Safari and home screens use the PNG.
       head: [
