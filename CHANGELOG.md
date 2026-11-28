@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Docs: code blocks' copy buttons are visible again. Their icon was navy on the navy block, and they only appeared on hover; now they're light and always shown.
+
 ## 1.2.1 (2026-11-28)
 
 - Setup, checks, the docs' look and publishing moved from the README to `CONTRIBUTING.md`, so the README that ships on npm is for people using toon.
