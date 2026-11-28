@@ -1,7 +1,8 @@
 # Working on toon (for AI coding agents and people)
 
 toon is the 12 principles of animation as two files, `src/toon.css` and `src/toon.js`, plus an Astro Starlight docs
-site in `site/` (an npm workspace) and standalone example pages in `examples/`. Read `README.md` for the full picture;
+site in `site/` (an npm workspace) and standalone example pages in `examples/`. Read `README.md` for the full picture and
+`CONTRIBUTING.md` for setup, checks and publishing;
 this file is the short list of rules that keep changes from breaking things.
 
 ## Setup and commands

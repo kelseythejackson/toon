@@ -1,0 +1,44 @@
+name: Publish to npm
+
+# Publishes toon-principles when a version tag (v1.2.1, v2.0.0, …) is pushed: `npm version patch && git push --follow-tags`.
+# It uses npm trusted publishing (OIDC), so there's no npm token in the repo's secrets. On npmjs.com, the package's
+# Settings → Trusted Publisher must name this repository and the workflow file `publish.yml`.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write # lets npm verify this run came from this repository; also adds the provenance badge
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      # Same browser as CI, for the checks prepublishOnly runs.
+      CHECK_BROWSER: bundled
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or newer; Node 22 ships npm 10.
+      - run: npm install -g npm@^11.5.1
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Tag matches the version in package.json
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match package.json ($version)."
+            exit 1
+          fi
+      # prepublishOnly runs lint, type-check and npm test first, and stops the publish if any fails.
+      - run: npm publish
