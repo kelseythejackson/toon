@@ -202,7 +202,7 @@
     }
     update(/** @type {{ x: number, y: number }} */ head, /** @type {number} */ dt) {
       const P = this.points, L = this.length;
-      Object.assign(P[0], { x: head.x, y: head.y, px: head.x, py: head.y });
+      Object.assign(P[0], { x: head.x, y: head.y, px: head.x, py: head.y }); if (!dt) return P;   // paused: no coasting
       for (let i = 1; i < P.length; i++) {
         const p = P[i], vx = (p.x - p.px) * this.damping, vy = (p.y - p.py) * this.damping;
         p.px = p.x; p.py = p.y;

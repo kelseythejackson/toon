@@ -69,7 +69,7 @@ export function recipeBlocks(source, { show, join = false, before } = {}) {
  */
 export function recipeUsages(mdx) {
   return [...mdx.matchAll(/<Recipe\b((?:[^>{]|\{[^}]*\})*?)\/>/g)].map(([, attrs]) => {
-    const str = (name) => attrs.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
+    const str = (name) => attrs.match(new RegExp(`\\b${name}=(["'])(.*?)\\1`))?.[2];   // either quote style
     const expr = (name) => attrs.match(new RegExp(`\\b${name}=\\{([\\s\\S]*?)\\}(?=\\s+\\w+[=\\s/]|\\s*$)`))?.[1];
     const show = expr('show'), before = expr('before');
     return {

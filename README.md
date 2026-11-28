@@ -97,6 +97,40 @@ curves are `--toon-ease-in`, `-out`, `-in-out`, `-rise`, `-fall`, `-anticipate`,
 - **Debugging:** load `src/toon.debug.js` after `toon.js` (or import it before `toon.mjs`). Wrong arguments then throw a
   clear message, such as `toon.arc: end point must be { x, y } numbers`, instead of drawing nothing.
 
+## Accessibility
+
+Conformance statement for toon 1.2.0, last reviewed November 28, 2026. The docs site has the same statement on its
+Accessibility page, under Reference; keep the two in step.
+
+**The docs site targets WCAG 2.2 level AA and partially conforms.** Every check below passes on each release, but no
+manual audit with screen readers has been recorded yet, so this is not a claim of full conformance.
+
+**The library makes no conformance claim of its own.** `toon.css` and `toon.js` animate what you give them; whether
+your page conforms depends on how you use them. toon handles some of it for you, and leaves the rest to you:
+
+| WCAG 2.2 | toon does | You do |
+| --- | --- | --- |
+| 2.3.3 Animation from interactions (AAA) | `toon.css` stops every preset under `prefers-reduced-motion`; `.toon-launch` and `.toon-arc` jump to their end | On canvas, check `matchMedia('(prefers-reduced-motion: reduce)')` and set `Toon.ticker.timeScale = 0` or draw one still frame. `toon.js` doesn't check the setting itself |
+| 2.2.2 Pause, stop, hide | `.toon-paused`, `handle.pause()`, `ticker.timeScale = 0`; a paused ticker holds canvas physics still | Add a Pause button to anything that moves for more than 5 seconds: the looping presets (`toon-bounce`, `toon-sway`, `toon-bob`, `toon-blink`, `toon-breathe`, sprites, `.toon-loop`) and canvas loops |
+| 2.3.1 Three flashes | No preset changes brightness quickly | Keep sprite sheets and canvas drawings under 3 flashes per second |
+| 1.1.1 Non-text content | Nothing: a canvas has no text of its own | Give each canvas `role="img"` and an `aria-label` that says what moves, and a button for any canvas-only action |
+| 4.1.3 Status messages | Nothing: animation doesn't announce itself | When an animation shows a change (a toast, a loader finishing), announce it in an `aria-live` region |
+
+**How it's checked.** `npm run verify` runs these on every change, and CI runs them on every pull request and every push to `main`:
+- axe (WCAG 2.0, 2.1 and 2.2, A and AA rules) on every docs page in light and dark, including the open search dialog.
+- Color contrast of every demo color pair in every style and mode: text at 4.5:1 or more, graphics at 3:1 or more.
+- Every docs snippet pasted into a bare page with reduced motion on must not move.
+- Every example page that loops forever must have a Pause control that stops all of its motion.
+- Page widths of 390px and 320px, with no sideways scrolling.
+
+**Known gaps.**
+- No recorded manual test with VoiceOver or NVDA, or of keyboard focus while elements move.
+- Contrast is checked after animations finish, not partway through a fade or the dimming in `.toon-stage`.
+- A looping snippet copied from the docs has no Pause button of its own; the docs add one around it.
+
+To report a problem, [open an issue](https://github.com/kelseythejackson/toon/issues) with the page, your browser and
+any assistive technology you use.
+
 ## Documentation
 
 Everything else (how to use each preset and function, live demos and runnable recipes) is in the docs site in `site/`:
@@ -111,6 +145,7 @@ Everything else (how to use each preset and function, live demos and runnable re
 | **Recipes** | Scripted canvas effects with `toon.js`: a character jump, a throw along a path, reduced motion |
 | **The 12 principles** | One page per principle: live demo, CSS, Canvas, tuning tips |
 | **CSS API / Canvas API** | Every class, custom property, function and option, including *Errors and debugging* |
+| **Accessibility** | The conformance statement: what toon does, what it leaves to you, how it's checked, known gaps |
 
 Read it at **https://kelseythejackson.github.io/toon/**, or run it locally (see *Running locally* below). The page sources are in `site/src/content/docs/`.
 
@@ -236,7 +271,7 @@ site/                          Astro Starlight docs site
     ├── searchIndex.ts         /search-index.json: API names and pages the search answers directly (components/Search.astro)
     └── content/docs/          the docs pages (Markdown/MDX)
 scripts/setup.mjs              npm run setup: Node check, npm ci, browser for the checks
-scripts/check.mjs              size budget (≤520 lines), smoke test of every example, error-handling tests
+scripts/check.mjs              size budget (≤520 lines), smoke test of every example, Pause on every endless loop, error-handling tests
 scripts/check-demo-contrast.mjs  WCAG contrast of every demo color token, all styles × modes
 scripts/check-site.mjs         builds the docs into site/dist-check and crawls them: axe WCAG 2.2 AA (light and dark), phones, links, anchors, script errors, llms.txt
 eslint.config.mjs, knip.json   lint rules and the dead-code check (npm run lint)

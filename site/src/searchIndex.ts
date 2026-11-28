@@ -26,7 +26,7 @@ const normId = (id: string) => id.replace(/\/index$/, '');
 /** What a page is, from where it lives. The search shows it as a chip. */
 function pageKind(id: string): string {
   if (id.startsWith('principles')) return 'Principle';
-  if (id.startsWith('api/') || id === 'glossary') return 'Reference';
+  if (id.startsWith('api/') || id === 'glossary' || id === 'accessibility') return 'Reference';
   if (id === 'everyday-html' || id === 'recipes') return 'Example';
   return 'Guide';
 }

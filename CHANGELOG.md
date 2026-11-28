@@ -5,6 +5,19 @@
 Everything since 1.1.0, newest first. The first version prepared for npm: replace "not yet published" with the
 release date when you run `npm publish`.
 
+### Docs: a quieter sidebar scrollbar
+- The sidebar's scrollbar uses the page colors (a light tan thumb on cream, a muted blue one in dark) instead of the system's gray track, and the current page's pill no longer touches it. The sidebar is 0.75rem wider, so link labels keep their width.
+
+### README and docs: an accessibility conformance statement
+- The docs have a new **Accessibility** page under Reference with the same statement, linked to the reduced-motion recipe and the API entries for pausing. It's in search (as Reference) and in `/llms.txt`.
+- A new "Accessibility" section says what the docs site targets (WCAG 2.2 AA, partially conforming until a manual screen reader audit is recorded), what the library does and what it leaves to you, how it's checked, the known gaps, and how to report a problem.
+
+### A Pause check for endless loops (WCAG 2.2.2)
+- `npm test` now opens every example page with motion allowed. If a CSS animation loops forever or a canvas keeps changing, the page must have a Pause button (or a Pause or Reduce motion checkbox), and using it must stop all of the motion.
+- **Fix:** `Chain.update()` with a `dt` of 0 (a paused ticker) now holds the chain still. Before, the speed lines in the Follow-through demo kept coasting after Pause.
+- **Fix:** the Squash and stretch demo's trail no longer drains away while paused.
+- **Fix:** the snippet check reads `<Recipe>` attributes in single quotes too (`dir='html'`). The HTML page's snippets had stopped being checked, and the test crashed.
+
 ### Docs: a new favicon
 - The site's icon is toon's orange "t" from the Figma file. Its outline is near-black on light browser tabs and cream on dark ones (`prefers-color-scheme` inside `favicon.svg`). Safari and phone home screens get `apple-touch-icon.png`, 180×180px on cream.
 

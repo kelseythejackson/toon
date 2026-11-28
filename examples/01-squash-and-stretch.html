@@ -71,7 +71,7 @@ ToonDemos.register('01-squash-and-stretch', (document, Toon, DemoTheme) => {
     }
     x += vx * dt;
     if (x > W + R) { x = -R; trail.length = 0; }
-    trail.push({ x, y }); if (trail.length > 100) trail.shift();
+    if (dt > 0) { trail.push({ x, y }); if (trail.length > 100) trail.shift(); }   // paused: keep the trail as it is
 
     trail.forEach((p, i) => {                // [ARCS] + [SLOW-IN-OUT] spacing made visible
       ctx.fillStyle = T.alpha(T.primary, (i / trail.length) * 0.6);

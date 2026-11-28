@@ -53,6 +53,51 @@ for (const file of pages) {
   if (errors.length) failed = true;
   page.off('console', onConsole); page.off('pageerror', onError);
 }
+// 2a. Pause (WCAG 2.2.2): an example page that moves on its own for good (a CSS animation with infinite iterations,
+// or a canvas still changing after a second) must offer a way to pause it, and using it must stop that motion: the
+// infinite animations report paused and the canvas holds one frame. demo-runtime.js adds a Pause button; a page with
+// data-motion-control="page" brings its own: a button named Pause or Stop, or a Pause or Reduce motion checkbox.
+{
+  /** Infinite CSS animations still running, and a cheap hash of each canvas (one per call). */
+  const sample = (p) => p.evaluate(() => ({
+    loops: document.getAnimations().filter((a) => a.effect?.getTiming().iterations === Infinity && a.playState === 'running')
+      .map((a) => /** @type {any} */ (a).animationName || 'animation'),
+    frames: [...document.querySelectorAll('canvas')].map((c) => {
+      const d = c.getContext('2d')?.getImageData(0, 0, c.width, c.height).data ?? [];
+      let h = 0; for (let j = 0; j < d.length; j += 16) h = (h * 31 + d[j]) | 0;
+      return h;
+    }).join(','),
+  }));
+  const watch = async (p) => {           // ~1 s: what loops, and whether any canvas changed
+    const frames = new Set(); let loops = [];
+    for (let i = 0; i < 10; i++) { const s = await sample(p); frames.add(s.frames); loops = s.loops; await p.waitForTimeout(100); }
+    return { loops, moving: frames.size > 1 };
+  };
+  const ctx = await browser.newContext({ viewport: { width: 820, height: 1000 }, reducedMotion: 'no-preference' });
+  const p = await ctx.newPage();
+  let checkedPages = 0;
+  const problems = [];
+  for (const file of pages) {
+    await p.goto(pathToFileURL(root + 'examples/' + file).href);
+    await p.waitForTimeout(600);
+    const before = await watch(p);
+    if (!before.loops.length && !before.moving) continue;     // one-shot or still: nothing to pause
+    checkedPages++;
+    const what = [before.loops.length && `${before.loops.length} infinite animation(s)`, before.moving && 'a moving canvas'].filter(Boolean).join(' and ');
+    const pause = p.getByRole('button', { name: /^(pause|stop)\b/i })
+      .or(p.getByRole('checkbox', { name: /\b(pause|stop|reduce motion)\b/i, checked: false })).first();
+    if (!(await pause.count())) { problems.push(`${file}: ${what}, but no Pause button`); continue; }
+    await pause.click();
+    await p.waitForTimeout(300);           // let a frame in flight finish
+    const after = await watch(p);
+    if (after.loops.length) problems.push(`${file}: still looping after Pause (${[...new Set(after.loops)].join(', ')})`);
+    if (after.moving) problems.push(`${file}: canvas still moving after Pause`);
+  }
+  await ctx.close();
+  console.log(`${problems.length ? '✗' : '✓'} pause (WCAG 2.2.2): ${checkedPages} example pages loop forever, each has a Pause control that stops it${problems.length ? '\n  ✗ ' + problems.join('\n  ✗ ') : ''}`);
+  if (problems.length) failed = true;
+}
+
 // 2b. Paste test: every <Recipe> on every docs page, each code block pasted into a bare page EXACTLY as the page shows
 // it (the blocks come from scripts/recipe-regions.mjs, shared with Recipe.astro). Nothing is added: a block that loads
 // toon.css / toon.js itself gets only that; a block without its own loading line gets both (a reader who set toon up).

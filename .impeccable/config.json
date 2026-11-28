@@ -1073,6 +1073,15 @@
         ],
         "createdAt": "2026-11-27T17:18:39.659Z",
         "reason": "Claude verified: #fff7ec is --paper of the Saturday morning palette the user chose from their Figma file 'Toon'; file is a generated copy of examples/"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "site/dist-check/accessibility/index.html"
+        ],
+        "createdAt": "2026-11-28T15:17:24.057Z",
+        "reason": "Claude verified in the rendered page: h1 76px, h2 41.6px, body 20px/16px at 1280px (h1 41.6px, h2 28.8px at 390px); every step is 1.44x or more. Sizes come from Starlight's clamp() tokens, which the static scan doesn't resolve. File is generated build output (npm run check:site)."
       }
     ]
   }

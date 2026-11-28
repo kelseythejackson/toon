@@ -13,8 +13,9 @@ this file is the short list of rules that keep changes from breaking things.
   - `npm run lint`: ESLint and knip (unused files, exports, dependencies).
   - `npm run typecheck`: `tsc` over `scripts/` and `src/toon.debug.js`, and strict over `src/toon.js` against its published types
     in `src/toon.d.ts` (plain JS with inline JSDoc, nothing emitted).
-  - `npm test` (`npm run check`): core size budget, every example page in a browser, every docs snippet pasted into a
-    bare page with and without reduced motion, error handling, demo color contrast.
+  - `npm test` (`npm run check`): core size budget, every example page in a browser, a working Pause control on every
+    example page that loops forever (WCAG 2.2.2), every docs snippet pasted into a bare page with and without reduced
+    motion, error handling, demo color contrast.
   - `npm run check:site`: builds the docs and crawls them: axe WCAG 2.2 AA in light and dark, phone widths (390 and
     320px), links, anchors, script errors.
 - `npm run build` builds the docs into `site/dist/`. CI (`.github/workflows/ci.yml`) runs the same checks.
@@ -34,6 +35,8 @@ this file is the short list of rules that keep changes from breaking things.
   Run `npm run check:contrast` after changing them.
 - **Reduced motion:** toon.css switches presets off under `prefers-reduced-motion`; canvas demos freeze their clock.
   Keep it that way in anything new.
+- **Pause:** an example page that loops forever needs a Pause control that stops everything, canvas included
+  (`demo-runtime.js` adds one). A paused clock passes `dt` 0, so skip work that changes the picture when `dt` is 0.
 
 ## Look and docs conventions
 

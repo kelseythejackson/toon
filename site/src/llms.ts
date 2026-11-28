@@ -16,12 +16,12 @@ type Page = CollectionEntry<'docs'>;
 
 // Sidebar order (astro.config.mjs). Principles and guides follow their own sidebar.order.
 const ORDER = ['install', 'first-animation', 'find-an-effect', 'everyday-html', 'recipes', 'guides/', 'principles', 'principles/',
-  'api/css', 'api/canvas', 'glossary'];
+  'api/css', 'api/canvas', 'glossary', 'accessibility'];
 const SECTIONS: [string, (id: string) => boolean][] = [
   ['Start here', (id) => ['install', 'first-animation', 'find-an-effect', 'everyday-html', 'recipes'].includes(id)],
   ['Guides', (id) => id.startsWith('guides/')],
   ['The 12 principles', (id) => id === 'principles' || id.startsWith('principles/')],
-  ['Reference', (id) => ['api/css', 'api/canvas', 'glossary'].includes(id)],
+  ['Reference', (id) => ['api/css', 'api/canvas', 'glossary', 'accessibility'].includes(id)],
 ];
 
 const rank = (id: string) => {

@@ -150,7 +150,7 @@ export declare class Chain {
   damping: number;
   gravity: number;
   stiffness: number;
-  /** Move the first point to `head` and let the rest follow; `dt` in seconds. */
+  /** Move the first point to `head` and let the rest follow; `dt` in seconds. A `dt` of 0 (a paused ticker) holds the rest still. */
   update(head: Point, dt: number): ChainPoint[];
 }
 

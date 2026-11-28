@@ -96,14 +96,16 @@
  * as fixed panels; here they become grid / flex columns that stick below the header instead. Phones keep
  * Starlight's layout (the sidebar opens from the menu button). */
 @media (min-width: 50rem) {
-  :root[data-style][data-has-sidebar] { --toon-sidebar: 16.5rem; --toon-toc: 13.75rem; --toon-gap: 3rem; }
+  :root[data-style][data-has-sidebar] { --toon-sidebar: 17.25rem;   /* 16.5rem of links plus the .75rem gutter before the scrollbar */ --toon-toc: 13.75rem; --toon-gap: 3rem; }
   :root[data-style][data-has-sidebar] .page { display: grid; grid-template-columns: var(--toon-sidebar) minmax(0, 1fr);
     column-gap: var(--toon-gap); align-items: stretch; max-width: 90rem; margin-inline: auto; padding-inline: 2.5rem; width: 100%; }
   :root[data-style][data-has-sidebar] .page > nav.sidebar { grid-column: 1; grid-row: 1; padding-top: var(--sl-nav-height); }
   :root[data-style][data-has-sidebar] .page > .main-frame { grid-column: 2; grid-row: 1; padding-inline-start: 0; min-width: 0; }
   :root[data-style] .sidebar-pane { position: sticky; inset: auto; top: var(--sl-nav-height); width: auto;
-    height: calc(100vh - var(--sl-nav-height)); background: transparent; border-inline-end: 0; scrollbar-width: thin; }
-  :root[data-style] .sidebar-content { padding: 3rem 0 2rem; }
+    height: calc(100vh - var(--sl-nav-height)); background: transparent; border-inline-end: 0; scrollbar-width: thin;
+    scrollbar-color: var(--hair-strong) transparent; }   /* a quiet thumb on the page color, not a gray system track */
+  /* Room on the right, so the current page's pill (border and drop shadow) clears the scrollbar instead of touching it. */
+  :root[data-style] .sidebar-content { padding: 3rem .75rem 2rem 0; }
   /* Content column: no inner max-width or side padding; the grid sets the width. */
   :root[data-style][data-has-sidebar] .main-pane .content-panel { padding-inline: 0; }
   :root[data-style][data-has-sidebar] .main-pane .content-panel:first-child { padding-top: 3rem; }

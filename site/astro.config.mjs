@@ -59,7 +59,7 @@ export default defineConfig({
         { label: 'Start here', items: ['install', 'first-animation', 'find-an-effect', 'everyday-html', 'recipes'] },
         { label: 'Guides', items: [{ autogenerate: { directory: 'guides' } }] },
         { label: 'The 12 principles', items: [{ autogenerate: { directory: 'principles' } }] },
-        { label: 'Reference', items: ['api/css', 'api/canvas', 'glossary'] },
+        { label: 'Reference', items: ['api/css', 'api/canvas', 'glossary', 'accessibility'] },
       ],
     }),
   ],
