@@ -193,6 +193,9 @@ const starts = [
     });
     return changed ? out : null;
   }
+  // A promise that rejects if it hasn't settled within ms.
+  const within = <T,>(p: Promise<T>, ms: number) =>
+    Promise.race([p, new Promise<never>((_, reject) => setTimeout(() => reject(new Error(`no answer in ${ms}ms`)), ms))]);
   const chip = (kind: string) => `<span class="ts-kind" data-kind="${esc(kind)}">${esc(kind)}</span>`;
 
   class SiteSearch extends HTMLElement {
@@ -298,23 +301,44 @@ const starts = [
       alsoBox.hidden = !also.length;
       alsoBox.querySelector('ul')!.innerHTML = also.map((n) => `<li><a data-nav href="${this.base + n.url}"><code>${esc(n.name)}</code></a></li>`).join('');
 
-      // Pages, from Pagefind: one row per matching section, never the page title twice.
+      // Pages, from Pagefind: one row per matching section, never the page title twice. Pagefind loads a WebAssembly
+      // index, which can be slow or, with cached files from an older deploy, never answer: past 400ms the dialog shows
+      // the name matches with "Searching pages…", and past 6s it gives up on pages instead of staying on the start screen.
       const rows: { title: string; page: string; kind: string; excerpt: string; url: string }[] = [];
       const note = this.querySelector<HTMLElement>('[data-pages-note]')!;
       note.hidden = true;
-      const pf = this.pagefind ? await this.pagefind : null;
-      if (pf) {
-        const found = await pf.debouncedSearch(raw, {}, 60);
-        if (!found || run !== this.run) return;
-        const pages = await Promise.all(found.results.slice(0, 8).map((r) => r.data()));
+      const slow = window.setTimeout(() => {
         if (run !== this.run) return;
-        for (const d of pages) {
-          const title = d.meta.title ?? '';
-          const path = d.url.startsWith(this.base) ? d.url.slice(this.base.length) : d.url.replace(/^\//, '');
-          const subs = d.sub_results.filter((s) => s.title && s.title !== title).slice(0, 2);
-          if (subs.length) for (const s of subs) rows.push({ title: s.title, page: title, kind: kindOf(path), excerpt: s.excerpt, url: s.url });
-          else rows.push({ title, page: '', kind: kindOf(path), excerpt: d.excerpt, url: d.url });
+        note.hidden = false; note.textContent = 'Searching pages…'; this.view('results');
+      }, 400);
+      let failed = false;
+      try {
+        const pf = this.pagefind ? await within(this.pagefind, 6000) : null;
+        if (run !== this.run) return;
+        if (pf) {
+          const found = await within(pf.debouncedSearch(raw, {}, 60), 6000);
+          if (!found || run !== this.run) return;
+          const pages = await within(Promise.all(found.results.slice(0, 8).map((r) => r.data())), 6000);
+          if (run !== this.run) return;
+          for (const d of pages) {
+            const title = d.meta.title ?? '';
+            const path = d.url.startsWith(this.base) ? d.url.slice(this.base.length) : d.url.replace(/^\//, '');
+            const subs = d.sub_results.filter((s) => s.title && s.title !== title).slice(0, 2);
+            if (subs.length) for (const s of subs) rows.push({ title: s.title, page: title, kind: kindOf(path), excerpt: s.excerpt, url: s.url });
+            else rows.push({ title, page: '', kind: kindOf(path), excerpt: d.excerpt, url: d.url });
+          }
         }
+      } catch (err) {
+        if (run !== this.run) return;
+        failed = true; rows.length = 0;
+        console.warn('toon search: page results failed', err);
+      } finally {
+        clearTimeout(slow);
+      }
+      note.hidden = true;
+      if (failed) {
+        note.hidden = false;
+        note.textContent = 'Page results didn’t load. Reload the page to try again.';
       } else if (this.dataset.dev !== undefined) {
         note.hidden = false;
         note.textContent = 'Page results need the search index, which is built with the site: run npm run build, then npm run docs:preview.';
