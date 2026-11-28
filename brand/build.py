@@ -1,223 +1,208 @@
 """Generates the toon mascot cast as SVG: Dot, Brick, Zip and Loop.
 
-Construction (the "hybrid" style): a flat geometric body, a hand-drawn ink outline drawn ~3px off-register,
-and 2.4px rounded ink strokes for features and limbs. Every file is produced from the parameters below, so a
-change here updates all of them.   Usage: python3 brand/build.py   → writes into brand/
+Construction (the "sticker" style, Figma: Toon Design System → Characters: Sticker v2): a flat body in a bold
+candy color, a 5px ink outline on register, a hard ink drop shadow offset 4px right and 5px down (the same drop
+as the site's cards and buttons), and white eyes with ink pupils. Each character has one signature detail.
+Every file is produced from the parameters below, so a change here updates all of them, including the shapes
+the canvas demos draw (examples/cast-shapes.js).   Usage: python3 brand/build.py   → writes into brand/
 """
-import math, os, random, pathlib
+import json, math, pathlib
 
 OUT = pathlib.Path(__file__).parent
 INK = '#1A1A1A'
-BRAND = {'dot': '#2F6BFF', 'brick': '#E8442A', 'zip': '#FFB020', 'loop': '#1F9E6E'}
-STROKE = 2.4
-OFFSET = (-3, -2.5)            # ink line sits up-left of the fill: the off-register "print" look
+WHITE = '#FFFFFF'
+TONGUE = '#FF9ACB'            # the only pink: the tongue in "focused"
+BRAND = {'dot': '#3B78FF', 'brick': '#FF5C3A', 'zip': '#FFB020', 'loop': '#24B27E'}
+LINE = 5                      # outline, limbs, feet, speed lines
+SHADOW = (4, 5)               # the hard drop shadow
+MOODS = ['neutral', 'happy', 'surprised', 'focused']
 
-# ── geometry ───────────────────────────────────────────────────────────────
-def circle_pts(cx, cy, r, n=48):
-    return [(cx + r * math.cos(t), cy + r * math.sin(t)) for t in (2 * math.pi * i / n for i in range(n))]
+def r1(v): return f'{v:.1f}'.rstrip('0').rstrip('.')
 
-def rrect_pts(x, y, w, h, rad, n=64):
-    pts, per = [], 2 * (w + h - 4 * rad) + 2 * math.pi * rad
-    for i in range(n):
-        d = per * i / n
-        # walk the perimeter: straight edges and quarter arcs
-        segs = [('l', x + rad, y, 1, 0, w - 2 * rad), ('a', x + w - rad, y + rad, -90, rad),
-                ('l', x + w, y + rad, 0, 1, h - 2 * rad), ('a', x + w - rad, y + h - rad, 0, rad),
-                ('l', x + w - rad, y + h, -1, 0, w - 2 * rad), ('a', x + rad, y + h - rad, 90, rad),
-                ('l', x, y + h - rad, 0, -1, h - 2 * rad), ('a', x + rad, y + rad, 180, rad)]
-        for s in segs:
-            L = s[5] if s[0] == 'l' else math.pi * rad / 2
-            if d <= L:
-                if s[0] == 'l': pts.append((s[1] + s[3] * d, s[2] + s[4] * d))
-                else:
-                    a = math.radians(s[3] + 90 * d / L); pts.append((s[1] + rad * math.cos(a), s[2] + rad * math.sin(a)))
-                break
-            d -= L
-    return pts
+# ── shapes ─────────────────────────────────────────────────────────────────
+def circle_d(cx, cy, r):
+    return f'M{r1(cx - r)} {r1(cy)} a{r1(r)} {r1(r)} 0 1 0 {r1(2 * r)} 0 a{r1(r)} {r1(r)} 0 1 0 {r1(-2 * r)} 0 Z'
 
-def drop_pts(cx, cy, r, n=56):      # teardrop with its point to the left (trailing behind a rightward dash)
-    pts = []
-    for i in range(n):
-        t = 2 * math.pi * i / n
-        k = ((1 + math.cos(t - math.pi)) / 2) ** 6
-        rr = r * (1 + 0.55 * k)
-        pts.append((cx + rr * math.cos(t), cy + rr * 0.92 * math.sin(t)))
-    return pts
+def rrect_d(x, y, w, h, r):
+    return (f'M{x + r} {y} H{x + w - r} Q{x + w} {y} {x + w} {y + r} V{y + h - r} Q{x + w} {y + h} {x + w - r} {y + h} '
+            f'H{x + r} Q{x} {y + h} {x} {y + h - r} V{y + r} Q{x} {y} {x + r} {y} Z')
 
-def smooth_path(pts):
-    """Closed Catmull-Rom → cubic Bézier path."""
-    n, d = len(pts), []
-    for i in range(n):
-        p0, p1, p2, p3 = pts[i - 1], pts[i], pts[(i + 1) % n], pts[(i + 2) % n]
-        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
-        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
-        if i == 0: d.append(f'M{p1[0]:.1f} {p1[1]:.1f}')
-        d.append(f'C{c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} {p2[0]:.1f} {p2[1]:.1f}')
-    return ' '.join(d) + ' Z'
+EGG = 'M68 110 C68 86 92 74 116 74 C142 74 156 92 156 110 C156 130 140 146 114 146 C90 146 68 134 68 110 Z'
 
-def wobble(pts, seed, amp=1.3, every=4):
-    """Hand-drawn feel: low-frequency jitter on a subsample of the outline, deterministic per character."""
-    rnd = random.Random(seed)
-    sub = pts[::every]
-    cx = sum(p[0] for p in sub) / len(sub); cy = sum(p[1] for p in sub) / len(sub)
-    out = []
-    for x, y in sub:
-        dx, dy = x - cx, y - cy; dist = math.hypot(dx, dy) or 1; j = rnd.uniform(-amp, amp)
-        out.append((x + dx / dist * j + OFFSET[0], y + dy / dist * j + OFFSET[1]))
-    return out
+# ── the cast (200 × 200 design space, ground at y = 180) ───────────────────
+# face: cx, ey (eye line), gap (between eye centers), r (eye radius), brow (lift above the eye line),
+#       mouth_y, mouth_w, lw (feature line width), look (default glance, -1…1)
+# box:  the drawing's bounds for the canvas demos (top and bottom include feet, base and curl-free body)
+CHARS = {
+    'dot': dict(name='Dot', role='the lead', body=circle_d(100, 123, 48), feet=[84, 116], curl=(98, 78),
+                face=dict(cx=100, ey=115, gap=32, r=12, brow=19, mouth_y=143, mouth_w=10, lw=3.4),
+                box=dict(cx=100, top=75, bottom=183)),
+    'brick': dict(name='Brick', role='the heavy', body=rrect_d(50, 68, 100, 102, 18), base=True,
+                  face=dict(cx=100, ey=110, gap=42, r=11, brow=18, mouth_y=140, mouth_w=11, lw=3.4),
+                  box=dict(cx=100, top=68, bottom=180.5)),
+    'zip': dict(name='Zip', role='the light', body=EGG, lean=9, pivot=(112, 110), speed=True, hover=True,
+                face=dict(cx=110, ey=105, gap=26, r=11, brow=17, mouth_y=127, mouth_w=9, lw=3.4, look=1),
+                box=dict(cx=112, top=72, bottom=148)),
+    'loop': dict(name='Loop', role='the show-off', body=rrect_d(74, 40, 52, 132, 26), feet=[88, 114], arms=True,
+                 shoulders=[(74, 112), (126, 104)],
+                 face=dict(cx=100, ey=80, gap=24, r=9.5, brow=15, mouth_y=102, mouth_w=9, lw=3.2),
+                 box=dict(cx=100, top=40, bottom=183)),
+}
+SPEED_LINES = [(28, 96, 52), (20, 110, 48), (28, 124, 52)]   # Zip: x0, y, x1
+MITT_R = 11
+# Loop's arm poses, degrees from hanging down: a = shoulder, b = elbow bend. cast.js uses the same table.
+MOOD_ARMS = {
+    'neutral':   {'r': {'a': 150, 'b': 15},  'l': {'a': 40, 'b': -15}},
+    'happy':     {'r': {'a': 160, 'b': 10},  'l': {'a': 40, 'b': -15}},
+    'surprised': {'r': {'a': 155, 'b': 15},  'l': {'a': 155, 'b': 15}},
+    'focused':   {'r': {'a': 45, 'b': -100}, 'l': {'a': 40, 'b': -15}},
+}
+ARM = (24, 22)                 # upper and lower arm lengths
+
+def arm_points(shoulder, side, pose):
+    sx, sy = shoulder; d = math.radians; L1, L2 = ARM; k = 1 if side == 'r' else -1
+    ex, ey = sx + k * math.sin(d(pose['a'])) * L1, sy + math.cos(d(pose['a'])) * L1
+    hx, hy = ex + k * math.sin(d(pose['a'] + pose['b'])) * L2, ey + math.cos(d(pose['a'] + pose['b'])) * L2
+    return (sx, sy), (ex, ey), (hx, hy)
 
 # ── faces ──────────────────────────────────────────────────────────────────
-def face(c, mood, feat=INK):
-    """c: character face spec. mood: neutral | happy | surprised | focused. feat: colour of features on the body."""
-    (lx, ly), (rx, ry) = c['eyes']; s = c['scale']; mx, my = c['mouth']; style = c['eye']
+def face(fc, mood, feat=INK):
+    """Brows, mouth and closed eyes take `feat` (ink, or white on a dark body). Eyes are white with ink pupils."""
+    cx, ey, gap, r, lw = fc['cx'], fc['ey'], fc['gap'], fc['r'], fc['lw']
+    brow, my, mw, look = fc['brow'], fc['mouth_y'], fc['mouth_w'], fc.get('look', 0)
     g = []
-    line = lambda d, w=STROKE: g.append(f'<path d="{d}" fill="none" stroke="{feat}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>')
-    def eye(x, y, kind):
-        if kind == 'happy':
-            line(f'M{x - 6 * s:.1f} {y + 2 * s:.1f} Q{x:.1f} {y - 6 * s:.1f} {x + 6 * s:.1f} {y + 2 * s:.1f}', STROKE + .4); return
-        if kind == 'wink':
-            line(f'M{x - 6 * s:.1f} {y:.1f} Q{x:.1f} {y - 5 * s:.1f} {x + 6 * s:.1f} {y:.1f}'); return
-        big = 1.25 if kind == 'surprised' else 1
-        if style == 'white':
-            r = c['eye_r'] * big
-            g.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="#FFFFFF" stroke="{feat}" stroke-width="1.8"/>')
-            pr = r * (0.5 if kind == 'surprised' else 0.46)       # never tiny pupils
-            gx, gy = (r * .38, r * .3) if kind == 'focused' else (.8, .8)   # focused: glancing at the task
-            g.append(f'<circle cx="{x + gx:.1f}" cy="{y + gy:.1f}" r="{pr:.1f}" fill="{feat}"/>')
-            if c.get('glint'): g.append(f'<circle cx="{x + 2.2 * s:.1f}" cy="{y - 1.6 * s:.1f}" r="{1.3 * s:.1f}" fill="#FFFFFF"/>')
-        else:
-            dx = c['eye_r'] * .45 if kind == 'focused' else 0
-            g.append(f'<circle cx="{x + dx:.1f}" cy="{y + dx * .5:.1f}" r="{c["eye_r"] * big:.1f}" fill="{feat}"/>')
-
-    # brows
-    bl, br = (lx, ly - c['brow']), (rx, ry - c['brow'])
-    w = 7 * s
-    if mood == 'neutral':
-        b = c['neutral_brow']
-        if b == 'raised': line(f'M{bl[0] - w:.1f} {bl[1] + 2:.1f} Q{bl[0]:.1f} {bl[1] - 4:.1f} {bl[0] + w:.1f} {bl[1]:.1f}'); line(f'M{br[0] - w:.1f} {br[1]:.1f} Q{br[0]:.1f} {br[1] - 4:.1f} {br[0] + w:.1f} {br[1] + 2:.1f}')
-        elif b == 'level': line(f'M{bl[0] - w:.1f} {bl[1] + 3:.1f} L{bl[0] + w:.1f} {bl[1] + 3:.1f}'); line(f'M{br[0] - w:.1f} {br[1] + 3:.1f} L{br[0] + w:.1f} {br[1] + 3:.1f}')
-        elif b == 'cocked': line(f'M{bl[0] - w:.1f} {bl[1] + 1:.1f} Q{bl[0]:.1f} {bl[1] - 6:.1f} {bl[0] + w:.1f} {bl[1] - 1:.1f}'); line(f'M{br[0] - w:.1f} {br[1] + 2:.1f} L{br[0] + w:.1f} {br[1] + 3:.1f}')
-    elif mood == 'happy':
-        line(f'M{bl[0] - w:.1f} {bl[1]:.1f} Q{bl[0]:.1f} {bl[1] - 5:.1f} {bl[0] + w:.1f} {bl[1] - 1:.1f}'); line(f'M{br[0] - w:.1f} {br[1] - 1:.1f} Q{br[0]:.1f} {br[1] - 5:.1f} {br[0] + w:.1f} {br[1]:.1f}')
+    stroke = lambda d, w=lw: g.append(f'<path d="{d}" fill="none" stroke="{feat}" stroke-width="{r1(w)}" stroke-linecap="round"/>')
+    def arc(x, lift, bend):
+        y0 = ey - brow - lift
+        stroke(f'M{r1(x - r)} {r1(y0 + bend)} Q{r1(x)} {r1(y0 - bend * 2)} {r1(x + r)} {r1(y0 + bend)}')
+    def eye(x, rr, px, py, pr):
+        g.append(f'<circle cx="{r1(x)}" cy="{r1(ey)}" r="{r1(rr)}" fill="{WHITE}" stroke="{INK}" stroke-width="{r1(lw)}"/>')
+        g.append(f'<circle cx="{r1(x + px)}" cy="{r1(ey + py)}" r="{r1(pr)}" fill="{INK}"/>')
+    L, R = cx - gap / 2, cx + gap / 2
+    if mood == 'happy':
+        for x in (L, R): stroke(f'M{r1(x - r)} {r1(ey + 2)} Q{r1(x)} {r1(ey - r * 1.15)} {r1(x + r)} {r1(ey + 2)}', lw + .6)
+        arc(L, 0, 2.5); arc(R, 0, 2.5); w = mw * 1.3
+        g.append(f'<path d="M{r1(cx - w)} {r1(my - 3)} Q{r1(cx)} {r1(my + w * 1.35)} {r1(cx + w)} {r1(my - 3)} Z" fill="{feat}" stroke="{feat}" stroke-width="2" stroke-linejoin="round"/>')
     elif mood == 'surprised':
-        line(f'M{bl[0] - w:.1f} {bl[1] - 3:.1f} Q{bl[0]:.1f} {bl[1] - 11:.1f} {bl[0] + w:.1f} {bl[1] - 4:.1f}'); line(f'M{br[0] - w:.1f} {br[1] - 4:.1f} Q{br[0]:.1f} {br[1] - 11:.1f} {br[0] + w:.1f} {br[1] - 3:.1f}')
+        for x in (L, R): eye(x, r * 1.15, 0, 0, r * .62)          # pupils stay big: never tiny
+        arc(L, 5, 2.5); arc(R, 5, 2.5)
+        g.append(f'<ellipse cx="{r1(cx)}" cy="{r1(my + 3)}" rx="{r1(mw * .45)}" ry="{r1(mw * .62)}" fill="{feat}"/>')
     elif mood == 'focused':
-        line(f'M{bl[0] - w:.1f} {bl[1] + 3:.1f} L{bl[0] + w:.1f} {bl[1] + 3.5:.1f}'); line(f'M{br[0] - w:.1f} {br[1] + 3.5:.1f} L{br[0] + w:.1f} {br[1] + 3:.1f}')
-    # eyes
-    if mood == 'happy': eye(lx, ly, 'happy'); eye(rx, ry, 'happy')
-    elif mood == 'neutral' and c.get('wink'): eye(lx, ly, 'open'); eye(rx, ry, 'wink')
-    else: eye(lx, ly, mood); eye(rx, ry, mood)
-    # mouth
-    mw = c['mouth_w']
-    if mood == 'neutral':
-        line(f'M{mx - mw:.1f} {my:.1f} Q{mx:.1f} {my + c["smile"]:.1f} {mx + mw:.1f} {my - (1 if c.get("wink") else 0):.1f}', STROKE + .2)
-    elif mood == 'happy':
-        g.append(f'<path d="M{mx - mw - 2:.1f} {my - 1:.1f} Q{mx:.1f} {my + mw * 1.5:.1f} {mx + mw + 2:.1f} {my - 1:.1f} Z" fill="{feat}" stroke="{feat}" stroke-width="1.5" stroke-linejoin="round"/>')
-    elif mood == 'surprised':
-        g.append(f'<ellipse cx="{mx:.1f}" cy="{my + 3:.1f}" rx="{mw * .38:.1f}" ry="{mw * .52:.1f}" fill="{feat}"/>')
-    elif mood == 'focused':
-        tx, ty = mx + mw * .45, my + 2.5                  # tongue poking out of the corner: concentrating
-        g.append(f'<ellipse cx="{tx:.1f}" cy="{ty + 2.6:.1f}" rx="{3.2 * c["scale"]:.1f}" ry="{3.6 * c["scale"]:.1f}" fill="#FF7A8A" stroke="{feat}" stroke-width="1.6"/>')
-        line(f'M{mx - mw * .6:.1f} {my + 2:.1f} L{mx + mw * .7:.1f} {my + 2.5:.1f}', STROKE + .2)
-    return '\n  '.join(g)
+        for x in (L, R): eye(x, r, r * .38, r * .05, r * .56)     # glancing at the task
+        for x in (L, R): stroke(f'M{r1(x - r)} {r1(ey - brow + 5)} L{r1(x + r)} {r1(ey - brow + 5)}')
+        mx = cx + 2
+        g.append(f'<ellipse cx="{r1(mx + mw * .7)}" cy="{r1(my + 3.5)}" rx="{r1(mw * .32)}" ry="{r1(mw * .4)}" fill="{TONGUE}" stroke="{INK}" stroke-width="2"/>')
+        stroke(f'M{r1(mx - mw * .8)} {r1(my)} L{r1(mx + mw * .9)} {r1(my)}')
+    else:
+        for x in (L, R): eye(x, r, look * r * .3, r * .1, r * .56)
+        arc(L, 0, 1.2); arc(R, 0, 1.2)
+        stroke(f'M{r1(cx - mw)} {r1(my)} Q{r1(cx)} {r1(my + mw * .8)} {r1(cx + mw)} {r1(my)}')
+    return g
 
-# ── characters (200 × 200 canvas, ground at y = 180) ────────────────────────
-CHARS = {
-    'dot': dict(name='Dot', role='the lead', shape=lambda: circle_pts(100, 132, 46), seed=11,
-                face=dict(eyes=[(86, 124), (114, 124)], eye='white', eye_r=8, scale=1.1, brow=15, neutral_brow='raised',
-                          mouth=(100, 146), mouth_w=10, smile=9)),
-    'brick': dict(name='Brick', role='the heavy', shape=lambda: rrect_pts(46, 76, 108, 104, 20), seed=23, base=True,
-                  face=dict(eyes=[(80, 124), (120, 124)], eye='dot', eye_r=5.5, scale=1.15, brow=11, neutral_brow='level',
-                            mouth=(100, 148), mouth_w=10, smile=5)),
-    'zip': dict(name='Zip', role='the light', shape=lambda: drop_pts(112, 108, 36), seed=37, hover=True,
-                face=dict(eyes=[(104, 102), (128, 102)], eye='white', eye_r=8.5, scale=1, brow=14, neutral_brow='raised', glint=True,
-                          mouth=(116, 120), mouth_w=8, smile=8)),
-    'loop': dict(name='Loop', role='the show-off', shape=lambda: rrect_pts(74, 46, 54, 132, 27), seed=51, arms=True,
-                 face=dict(eyes=[(91, 84), (113, 84)], eye='dot', eye_r=4.6, scale=.95, brow=11, neutral_brow='cocked', wink=True,
-                           mouth=(102, 102), mouth_w=11, smile=10)),
-}
-
-def character(key, mood='neutral', fill=None, ink=INK, feat=INK, bg=None, standalone=True):
-    c = CHARS[key]; fill = fill or BRAND[key]; pts = c['shape']()
-    body = [f'<path d="{smooth_path(pts)}" fill="{fill}"/>']
-    extra_back, extra_front = [], []
-    ln = lambda d, w=STROKE, col=ink: f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>'
-    if c.get('hover'):     # shadow on the ground + speed lines behind the tail
-        extra_back.append(f'<ellipse cx="108" cy="178" rx="24" ry="3.5" fill="{ink}" opacity=".18"/>')
-        for i, (x, y, l) in enumerate([(52, 96, 14), (46, 110, 18), (54, 124, 12)]):
-            extra_back.append(ln(f'M{x} {y} L{x - l} {y}'))
-    if c.get('arms'):
-        arm_l = 'M75 118 L58 134 L70 146' if mood != 'surprised' else 'M75 112 L56 100 L50 86'
-        arm_r = {'neutral': 'M127 106 L146 86 L152 66', 'happy': 'M127 106 L148 92 L160 76',
-                 'surprised': 'M127 112 L146 100 L152 86', 'focused': 'M127 116 L142 124 L132 134'}[mood]
-        extra_front += [ln(arm_l), ln(arm_r)]
-        hand = {'neutral': (153, 62), 'happy': (161, 72), 'surprised': (153, 82), 'focused': (129, 136)}[mood]
-        extra_front.append(f'<circle cx="{hand[0]}" cy="{hand[1]}" r="4.5" fill="{bg or "#FFFFFF"}" stroke="{ink}" stroke-width="2"/>')
-        extra_front += [f'<ellipse cx="90" cy="181" rx="8" ry="3.5" fill="{ink}"/>', f'<ellipse cx="112" cy="181" rx="8" ry="3.5" fill="{ink}"/>']
-    outline = ln(smooth_path(wobble(pts, c['seed'])))
-    base = ln('M50 178.5 C80 180 120 180 150 178.5', STROKE + 1.2) if c.get('base') else ''
-    svg = '\n  '.join(extra_back + body + [outline, base] + extra_front + [face(c['face'], mood, feat)])
+# ── one character ──────────────────────────────────────────────────────────
+def character(key, mood='neutral', fill=None, ink=INK, feat=INK, mitt=None, standalone=True):
+    c = CHARS[key]; fill = fill or BRAND[key]; mitt = mitt or WHITE
+    back, g = [], []
+    line = lambda d, w=LINE: f'<path d="{d}" fill="none" stroke="{ink}" stroke-width="{w}" stroke-linecap="round"/>'
+    if c.get('speed'):
+        back += [line(f'M{x0} {y} H{x1}') for x0, y, x1 in SPEED_LINES]
+    if c.get('hover'):
+        back.append(f'<ellipse cx="110" cy="174" rx="26" ry="5" fill="{ink}" opacity=".18"/>')
+    if c.get('feet'):
+        back += [f'<ellipse cx="{x}" cy="177" rx="11" ry="6" fill="{ink}"/>' for x in c['feet']]
+    if c.get('base'):        # Brick sits on a thick base wider than its body: weight
+        back.append(f'<path d="M40 176 H164" stroke="{ink}" stroke-width="9" stroke-linecap="round"/>')
+    if c.get('curl'):        # Dot's springy curl: curiosity
+        x, y, s = *c['curl'], 1.4
+        back.append(line(f'M{x} {y} C{r1(x - 2 * s)} {r1(y - 14 * s)} {r1(x + 10 * s)} {r1(y - 22 * s)} {r1(x + 16 * s)} {r1(y - 14 * s)} '
+                         f'C{r1(x + 20 * s)} {r1(y - 8 * s)} {r1(x + 12 * s)} {r1(y - 2 * s)} {r1(x + 8 * s)} {r1(y - 8 * s)}', LINE + 1))
+    if c.get('arms'):        # Loop's rubber-hose arms and big round mitts
+        for side, shoulder in zip(('l', 'r'), c['shoulders']):
+            (sx, sy), (ex, ey), (hx, hy) = arm_points(shoulder, side, MOOD_ARMS[mood][side])
+            back.append(line(f'M{r1(sx)} {r1(sy)} Q{r1(ex)} {r1(ey)} {r1(hx)} {r1(hy)}'))
+            back.append(f'<circle cx="{r1(hx)}" cy="{r1(hy)}" r="{MITT_R}" fill="{mitt}" stroke="{ink}" stroke-width="{LINE}"/>')
+    g.append(f'<path d="{c["body"]}" transform="translate({SHADOW[0]} {SHADOW[1]})" fill="{ink}"/>')
+    g.append(f'<path d="{c["body"]}" fill="{fill}" stroke="{ink}" stroke-width="{LINE}" stroke-linejoin="round"/>')
+    g += face(c['face'], mood, feat)
+    body = '\n  '.join(g)
+    if c.get('lean'):        # Zip leans into the direction of travel
+        body = f'<g transform="rotate({c["lean"]} {c["pivot"][0]} {c["pivot"][1]})">\n  {body}\n  </g>'
+    svg = '\n  '.join(back + [body])
     if not standalone: return svg
     title = f'{c["name"]}, {c["role"]} — {mood}'
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="{title}">\n'
             f'  <title>{title}</title>\n  {svg}\n</svg>\n')
 
+# ── logo mark: Dot redrawn per size (thicker line and shadow as it shrinks) ─
 def logo(size):
-    """Dot reduced to the mark: flat circle, white dot eyes, smile (dropped at 16px)."""
-    eyes = '<circle cx="11.5" cy="15" r="2.6" fill="#FFFFFF"/><circle cx="20.5" cy="15" r="2.6" fill="#FFFFFF"/>' if size > 16 else \
-           '<circle cx="11" cy="15" r="3" fill="#FFFFFF"/><circle cx="21" cy="15" r="3" fill="#FFFFFF"/>'
-    smile = '<path d="M12.5 21 Q16 24 19.5 21" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>' if size > 16 else ''
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="{size}" height="{size}" role="img" aria-label="toon">\n'
-            f'  <title>toon</title>\n  <circle cx="16" cy="16" r="15" fill="{BRAND["dot"]}"/>\n  {eyes}{smile}\n</svg>\n')
+    lw, sh = {48: 10, 32: 13, 16: 18}[size], {48: 8, 32: 10, 16: 12}[size]
+    R, cx, cy = 74 - lw / 2 - sh / 2, 96, 104
+    g = []
+    if size == 48:           # the curl survives at 48px only
+        g.append(f'<path d="M{cx - 4} {r1(cy - R + 4)} C{cx - 8} {r1(cy - R - 26)} {cx + 18} {r1(cy - R - 44)} {cx + 30} {r1(cy - R - 26)} '
+                 f'C{cx + 38} {r1(cy - R - 12)} {cx + 22} {r1(cy - R)} {cx + 14} {r1(cy - R - 12)}" fill="none" stroke="{INK}" stroke-width="12" stroke-linecap="round"/>')
+    g.append(f'<circle cx="{cx + sh}" cy="{cy + sh}" r="{r1(R)}" fill="{INK}"/>')
+    g.append(f'<circle cx="{cx}" cy="{cy}" r="{r1(R)}" fill="{BRAND["dot"]}" stroke="{INK}" stroke-width="{lw}"/>')
+    if size == 16:           # two solid eyes, no mouth
+        g += [f'<ellipse cx="{x}" cy="{cy - 4}" rx="14" ry="18" fill="{INK}"/>' for x in (cx - 24, cx + 24)]
+    else:
+        er, ex, ew = (18, 26, 7) if size == 48 else (21, 28, 9)
+        for x in (cx - ex, cx + ex):
+            g.append(f'<circle cx="{x}" cy="{cy - 8}" r="{er}" fill="{WHITE}" stroke="{INK}" stroke-width="{ew}"/>')
+            g.append(f'<circle cx="{x + 3}" cy="{cy - 6}" r="{r1(er * .6)}" fill="{INK}"/>')
+        g.append(f'<path d="M{cx - 20} {cy + 28} Q{cx} {cy + 46} {cx + 20} {cy + 28}" fill="none" stroke="{INK}" stroke-width="{8 if size == 48 else 11}" stroke-linecap="round"/>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="{size}" height="{size}" role="img" aria-label="toon">\n'
+            f'  <title>toon</title>\n  ' + '\n  '.join(g) + '\n</svg>\n')
 
-# ── themed samples: demo token slots from examples/demo.css ─────────────────
+# ── themed samples: demo token slots from examples/demo-tokens.css ──────────
 THEMES = {
     'riso-light':  dict(surface='#FFFDF8', ink='#1E1B2E', dot='#D92E86', loop='#0072B5', zip='#8F7600', brick='#1E1B2E', label='Riso Press · light'),
     'crayon-dark': dict(surface='#231E33', ink='#F4EFFF', dot='#B39BFF', loop='#FFB396', zip='#8FE0BE', brick='#D9D0F0', label='Crayon Cloud · dark'),
 }
-def on_body(hex_fill):       # features: dark ink on light bodies, white on dark bodies
-    n = int(hex_fill[1:], 16); r, g, b = [((n >> s) & 255) / 255 for s in (16, 8, 0)]
-    lum = lambda v: v / 12.92 if v <= .03928 else ((v + .055) / 1.055) ** 2.4
-    L = .2126 * lum(r) + .7152 * lum(g) + .0722 * lum(b)
-    return INK if (L + .05) / .05 >= (1.05) / (L + .05) else '#FFFFFF'
+def lum(hex_color):
+    n = int(hex_color[1:], 16); ch = [((n >> s) & 255) / 255 for s in (16, 8, 0)]
+    f = lambda v: v / 12.92 if v <= .03928 else ((v + .055) / 1.055) ** 2.4
+    return .2126 * f(ch[0]) + .7152 * f(ch[1]) + .0722 * f(ch[2])
+
+def on_body(fill):           # features: ink whenever ink reaches 3:1 on the body; white only on bodies too dark for that
+    return INK if (lum(fill) + .05) / (lum(INK) + .05) >= 3 else WHITE
 
 def lineup(theme=None):
     t = THEMES.get(theme)
-    bg = t['surface'] if t else '#FBFAF6'; ink = t['ink'] if t else INK
+    bg = t['surface'] if t else '#FFF7EC'; ink = t['ink'] if t else INK
+    mitt = ink if lum(ink) > .5 else WHITE      # on dark surfaces the mitts take the light ink, like the outline
     parts = [f'<rect width="880" height="250" rx="16" fill="{bg}"/>']
-    if not t:   # grid paper for the brand line-up
-        parts += [f'<path d="M0 {y}H880" stroke="#E7E3D8" stroke-width=".75"/>' for y in range(20, 250, 20)]
-        parts += [f'<path d="M{x} 0V250" stroke="#E7E3D8" stroke-width=".75"/>' for x in range(20, 880, 20)]
     for i, key in enumerate(['dot', 'brick', 'zip', 'loop']):
         fill = t[key] if t else BRAND[key]
-        parts.append(f'<g transform="translate({20 + i * 215},20)">{character(key, fill=fill, ink=ink, feat=on_body(fill), bg=bg, standalone=False)}</g>')
-    parts.append(f'<path d="M20 200.5 C220 199 440 202 660 200 C760 199 820 201 860 200.5" fill="none" stroke="{ink}" stroke-width="2" stroke-linecap="round"/>')
+        parts.append(f'<g transform="translate({20 + i * 215},20)">{character(key, fill=fill, ink=ink, feat=on_body(fill), mitt=mitt, standalone=False)}</g>')
+    parts.append(f'<path d="M20 202 H860" stroke="{ink}" stroke-width="3" stroke-linecap="round"/>')
     title = f'toon cast line-up{" — " + t["label"] if t else ""}'
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" width="880" height="250" role="img" aria-label="{title}">\n'
             f'  <title>{title}</title>\n  ' + '\n  '.join(parts) + '\n</svg>\n')
 
-
 def export_canvas_shapes(path):
-    """Shapes and face specs for the canvas demos (examples/cast.js draws with these)."""
-    import json
-    meta = {'dot': dict(cx=100, cy=132, h=92), 'brick': dict(cx=100, cy=128, h=104),
-            'zip': dict(cx=110, cy=108, h=66), 'loop': dict(cx=101, cy=112, h=132)}
+    """Shapes, faces and details for the canvas demos (examples/cast.js draws with these)."""
     data = {}
     for key, c in CHARS.items():
-        pts = c['shape']()
-        d = dict(meta[key], body=smooth_path(pts), outline=smooth_path(wobble(pts, c['seed'])), face=c['face'],
+        b = c['box']
+        d = dict(cx=b['cx'], cy=(b['top'] + b['bottom']) / 2, h=b['bottom'] - b['top'], body=c['body'], face=c['face'],
                  brand=BRAND[key], name=c['name'])
-        if key == 'zip': d['tail'] = [round(v, 1) for v in min(pts)]          # tip of the teardrop
-        if key == 'loop': d['shoulders'] = [[75, 118], [127, 106]]
+        for k in ('feet', 'curl', 'base', 'lean', 'pivot', 'shoulders'):
+            if c.get(k) is not None: d[k] = c[k]
+        if c.get('speed'): d['speed'] = SPEED_LINES
+        if key == 'zip':     # the tip of the egg, after the lean: where follow-through speed lines attach
+            a = math.radians(c['lean']); px, py = c['pivot']; dx, dy = 68 - px, 110 - py
+            d['tail'] = [round(px + dx * math.cos(a) - dy * math.sin(a), 1), round(py + dx * math.sin(a) + dy * math.cos(a), 1)]
         data[key] = d
+    data['_'] = dict(line=LINE, shadow=SHADOW, mitt=MITT_R, arm=ARM, arms=MOOD_ARMS, tongue=TONGUE)
     path.write_text('/* Generated by brand/build.py: cast shapes for the canvas demos. Do not edit by hand. */\n'
                     'window.CastShapes = ' + json.dumps(data, separators=(',', ':')) + ';\n')
 
 if __name__ == '__main__':
-    (OUT / 'cast').mkdir(exist_ok=True); (OUT / 'logo').mkdir(exist_ok=True); (OUT / 'themed').mkdir(exist_ok=True)
+    for d in ('cast', 'logo', 'themed'): (OUT / d).mkdir(exist_ok=True)
     n = 0
     for key in CHARS:
-        for mood in ['neutral', 'happy', 'surprised', 'focused']:
+        for mood in MOODS:
             (OUT / 'cast' / f'{key}-{mood}.svg').write_text(character(key, mood)); n += 1
     for s in (48, 32, 16): (OUT / 'logo' / f'toon-mark-{s}.svg').write_text(logo(s)); n += 1
     (OUT / 'cast-lineup.svg').write_text(lineup()); n += 1

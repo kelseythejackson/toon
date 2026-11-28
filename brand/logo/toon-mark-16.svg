@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" role="img" aria-label="toon">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="16" height="16" role="img" aria-label="toon">
   <title>toon</title>
-  <circle cx="16" cy="16" r="15" fill="#2F6BFF"/>
-  <circle cx="11" cy="15" r="3" fill="#FFFFFF"/><circle cx="21" cy="15" r="3" fill="#FFFFFF"/>
+  <circle cx="108" cy="116" r="59" fill="#1A1A1A"/>
+  <circle cx="96" cy="104" r="59" fill="#3B78FF" stroke="#1A1A1A" stroke-width="18"/>
+  <ellipse cx="72" cy="100" rx="14" ry="18" fill="#1A1A1A"/>
+  <ellipse cx="120" cy="100" rx="14" ry="18" fill="#1A1A1A"/>
 </svg>

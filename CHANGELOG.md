@@ -1,9 +1,17 @@
 # Changelog
 
-## 1.2.0 (not yet published)
+## 1.2.0 (2026-11-28)
 
-Everything since 1.1.0, newest first. The first version prepared for npm: replace "not yet published" with the
-release date when you run `npm publish`.
+Everything since 1.1.0, newest first. The first version published to npm.
+
+### The cast, redrawn in the sticker style
+- Dot, Brick, Zip and Loop now match the docs site: bold flat bodies, a 5px ink outline with the same hard drop shadow as the site's cards, and white eyes with ink pupils. Brand colors are Dot `#3B78FF`, Brick `#FF5C3A`, Zip `#FFB020` and Loop `#24B27E`; ink faces on them are 4.4:1 to 9.5:1.
+- Each character has a signature: Dot's springy curl, Brick's thick base (no feet: it's the heavy), Zip's 9° lean with speed lines, and Loop's rubber-hose arms with big round mitts. Dot and Loop have ink feet.
+- `brand/build.py` generates everything again: the 16 mood SVGs, the line-ups, the themed samples, `cast-sheet.png`'s sources and `examples/cast-shapes.js`. The logo mark is redrawn for 48, 32 and 16px instead of scaled.
+- `examples/cast.js` draws the same style on canvas. When a demo squashes a character, the outline and shadow keep their width instead of stretching with it. `Cast.draw`'s `h` now covers the whole drawing, feet and base included, so characters stand on the ground line.
+- The face in the CSS Appeal snippet uses the sticker outline and drop shadow too.
+- Faces are ink whenever ink reaches 3:1 on the body, and white only on bodies too dark for that (`Cast.featFor()`, `on_body()` in `build.py`). Before, whichever color had more contrast won, so most Saturday characters had white brows and mouths, which looked eerie next to the white eyes. The Saturday light theme's green (`--demo-tertiary`, Zip) is a little lighter, `#1f7f55`, so ink reads on it (3.5:1); it's 3.7:1 against the screen.
+- In the Saturday demo theme, Brick (the `--demo-neutral` slot) is violet: `#7a4fd0` in light and `#9c86f0` in dark. It was the same navy as the outline in light mode, which hid its edge and drop shadow. Both pass 3:1 against the demo screen (4.1:1 and 4.8:1).
 
 ### Docs: a quieter sidebar scrollbar
 - The sidebar's scrollbar uses the page colors (a light tan thumb on cream, a muted blue one in dark) instead of the system's gray track, and the current page's pill no longer touches it. The sidebar is 0.75rem wider, so link labels keep their width.

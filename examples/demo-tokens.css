@@ -149,7 +149,8 @@
   --demo-ink: #1c2150; --demo-text: #1c2150; --demo-muted: #3d4478;
   --demo-hair: #b3c6ee; --demo-faint: #5a6396;
   --demo-primary: #c42d78; --demo-secondary: #b8470c; --demo-secondary-deep: #7f3108;
-  --demo-tertiary: #1a6e49; --demo-neutral: #1c2150; --demo-soft: #9c3f8a;
+  /* neutral is Brick's body: violet, so the navy outline and drop shadow show around it (navy hid them) */
+  --demo-tertiary: #1f7f55; --demo-neutral: #7a4fd0; --demo-soft: #9c3f8a;   /* light enough for ink faces (3:1 or more) */
   --demo-stage: #1c2150; --demo-stage-crowd: #8c93c8; --demo-stage-hero: #ff8a3d; --demo-stage-ink: #fff7ec;
   --demo-btn: #1c2150; --demo-on-btn: #fff7ec;
   --demo-shadow-alpha: .3;
@@ -160,7 +161,7 @@
   --demo-ink: #fff7ec; --demo-text: #ece6f5; --demo-muted: #c9cceb;
   --demo-hair: #2a3170; --demo-faint: #8a91c4;
   --demo-primary: #ff9acb; --demo-secondary: #ffa66e; --demo-secondary-deep: #ff8a3d;
-  --demo-tertiary: #8fe0be; --demo-neutral: #d9dcf5; --demo-soft: #ffb3d6;
+  --demo-tertiary: #8fe0be; --demo-neutral: #9c86f0; --demo-soft: #ffb3d6;
   --demo-stage: #0c0f2c;
   --demo-btn: #fff7ec; --demo-on-btn: #1c2150;
   --demo-shadow-alpha: .6;

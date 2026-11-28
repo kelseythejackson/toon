@@ -334,7 +334,7 @@ CI runs both on every push and pull request, with the Node version from `.nvmrc`
 
 To host on Netlify, Vercel or Cloudflare Pages instead, build from the repo root (the docs site is an npm workspace, so it needs the root install): leave the base/root directory empty, set the build command to `npm run docs:build` and the output directory to `site/dist`. Set `SITE_URL` (and `BASE_PATH` if the site isn't at `/`) in the host's environment variables.
 
-**Publishing to npm** (package `toon-principles`; the tarball is `src/` plus README and LICENSE, about 25 kB)
+**Publishing to npm** (package `toon-principles`; the tarball is `src/` plus README and LICENSE, about 31 kB)
 1. Move the CHANGELOG's "Unreleased" entries under the new version, then bump it: `npm version minor` (or `patch` / `major`, following semver: patch for fixes, minor for new presets or properties, major for renamed or removed classes, functions or tokens). It commits and tags.
 2. Try the tarball before publishing: `npm pack`, then `npm install ./toon-principles-<version>.tgz` in a scratch project, and check `require('toon-principles')`, `import { tween } from 'toon-principles'` and `toon-principles/toon.css`.
 3. `npm publish`. `prepublishOnly` runs lint, type-check and `npm test` first, and stops the publish if any fails. Push the tag: `git push --follow-tags`.
