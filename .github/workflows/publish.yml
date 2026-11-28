@@ -1,8 +1,11 @@
 name: Publish to npm
 
-# Publishes toon-principles when a version tag (v1.2.1, v2.0.0, …) is pushed: `npm version patch && git push --follow-tags`.
+# Stages a release of toon-principles when a version tag (v1.2.1, v2.0.0, …) is pushed: `npm version patch && git push --follow-tags`.
+# Staged, not published: the version goes public only after a maintainer approves it with 2FA on npmjs.com
+# (Settings → Staged Packages → Approve) or with `npm stage approve <stage-id>`.
 # It uses npm trusted publishing (OIDC), so there's no npm token in the repo's secrets. On npmjs.com, the package's
-# Settings → Trusted Publisher must name this repository and the workflow file `publish.yml`.
+# Settings → Trusted Publisher must name this repository and the workflow file `publish.yml`, and allow
+# `npm stage publish` (leave `npm publish` unchecked).
 
 on:
   push:
@@ -20,7 +23,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     env:
-      # Same browser as CI, for the checks prepublishOnly runs.
+      # Same browser as CI, for the checks.
       CHECK_BROWSER: bundled
     steps:
       - uses: actions/checkout@v4
@@ -29,8 +32,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           registry-url: https://registry.npmjs.org
-      # Trusted publishing needs npm 11.5.1 or newer; Node 22 ships npm 10.
-      - run: npm install -g npm@^11.5.1
+      # Staged publishing needs npm 11.15.0 or newer; Node 22 ships npm 10.
+      - run: npm install -g npm@^11.15.0
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - name: Tag matches the version in package.json
@@ -40,5 +43,8 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME doesn't match package.json ($version)."
             exit 1
           fi
-      # prepublishOnly runs lint, type-check and npm test first, and stops the publish if any fails.
-      - run: npm publish
+      # The same checks as prepublishOnly, run here because npm's docs don't say whether `npm stage publish` runs it.
+      - name: Lint, type-check and test
+        run: npm run lint && npm run typecheck && npm test
+      - name: Stage the release (approve it on npmjs.com)
+        run: npm stage publish --provenance

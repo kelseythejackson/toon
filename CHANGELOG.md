@@ -3,7 +3,7 @@
 ## 1.2.1 (2026-11-28)
 
 - Setup, checks, the docs' look and publishing moved from the README to `CONTRIBUTING.md`, so the README that ships on npm is for people using toon.
-- Releases publish to npm from GitHub: pushing a version tag runs `.github/workflows/publish.yml`, which uses npm trusted publishing (no token) and adds provenance.
+- Releases go to npm from GitHub: pushing a version tag runs `.github/workflows/publish.yml`, which stages the release with npm trusted publishing (no token) and provenance. It goes public when a maintainer approves it on npmjs.com with 2FA.
 
 ## 1.2.0 (2026-11-28)
 
