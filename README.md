@@ -99,7 +99,7 @@ curves are `--toon-ease-in`, `-out`, `-in-out`, `-rise`, `-fall`, `-anticipate`,
 
 ## Accessibility
 
-Conformance statement for toon 1.2.0, last reviewed November 28, 2026. The docs site has the same statement on its
+Conformance statement for toon 1.2.1, last reviewed November 28, 2026. The docs site has the same statement on its
 Accessibility page, under Reference; keep the two in step.
 
 **The docs site targets WCAG 2.2 level AA and partially conforms.** Every check below passes on each release, but no

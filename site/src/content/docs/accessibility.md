@@ -1,9 +1,9 @@
 ---
 title: Accessibility
-description: "What toon does for accessibility, what it leaves to you, how it's checked and the known gaps: the conformance statement for toon 1.2.0."
+description: "What toon does for accessibility, what it leaves to you, how it's checked and the known gaps: the conformance statement for toon 1.2.1."
 ---
 
-This is the conformance statement for toon 1.2.0, last reviewed November 28, 2026.
+This is the conformance statement for toon 1.2.1, last reviewed November 28, 2026.
 
 **This docs site targets WCAG 2.2 level AA and partially conforms.** Every check below passes on each release, but no manual audit with screen readers has been recorded yet, so this is not a claim of full conformance.
 
