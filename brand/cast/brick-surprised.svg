@@ -1,13 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Brick, the heavy — surprised">
   <title>Brick, the heavy — surprised</title>
-  <path d="M40 176 H164" stroke="#1A1A1A" stroke-width="9" stroke-linecap="round"/>
-  <path d="M68 68 H132 Q150 68 150 86 V152 Q150 170 132 170 H68 Q50 170 50 152 V86 Q50 68 68 68 Z" transform="translate(4 5)" fill="#1A1A1A"/>
-  <path d="M68 68 H132 Q150 68 150 86 V152 Q150 170 132 170 H68 Q50 170 50 152 V86 Q50 68 68 68 Z" fill="#FF5C3A" stroke="#1A1A1A" stroke-width="5" stroke-linejoin="round"/>
-  <circle cx="79" cy="110" r="12.6" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3.4"/>
-  <circle cx="79" cy="110" r="6.8" fill="#1A1A1A"/>
-  <circle cx="121" cy="110" r="12.6" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3.4"/>
-  <circle cx="121" cy="110" r="6.8" fill="#1A1A1A"/>
-  <path d="M68 89.5 Q79 82 90 89.5" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
-  <path d="M110 89.5 Q121 82 132 89.5" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
-  <ellipse cx="100" cy="143" rx="5" ry="6.8" fill="#1A1A1A"/>
+  <path d="M68 78 H132 Q150 78 150 96 V162 Q150 180 132 180 H68 Q50 180 50 162 V96 Q50 78 68 78 Z" transform="translate(4 5)" fill="#1A1A1A"/>
+  <path d="M68 78 H132 Q150 78 150 96 V162 Q150 180 132 180 H68 Q50 180 50 162 V96 Q50 78 68 78 Z" fill="#FF5C3A" stroke="#1A1A1A" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="79" cy="120" r="12.6" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3.4"/>
+  <circle cx="79" cy="120" r="6.8" fill="#1A1A1A"/>
+  <circle cx="121" cy="120" r="12.6" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3.4"/>
+  <circle cx="121" cy="120" r="6.8" fill="#1A1A1A"/>
+  <path d="M68 99.5 Q79 92 90 99.5" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M110 99.5 Q121 92 132 99.5" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
+  <ellipse cx="100" cy="153" rx="5" ry="6.8" fill="#1A1A1A"/>
 </svg>

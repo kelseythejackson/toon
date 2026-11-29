@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The cast: Brick no longer stands on a thick black base, which read as a stray line. Its body sits right on the ground, in the brand SVGs, the canvas demos and the share image.
 - Docs search no longer stays on its start screen while page results load. Name matches show at once, "Searching pages…" appears after 400ms, and if the page index doesn't answer in 6 seconds the dialog says so.
 - Docs search: a misspelled word is corrected to the closest word in a name or page title ("sqash" finds Squash & stretch), and the dialog says so. A word that starts a principle's title makes that page the best match.
 - Docs: removed the "Edit this page" bar under each page title.

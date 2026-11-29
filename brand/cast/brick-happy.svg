@@ -1,11 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Brick, the heavy — happy">
   <title>Brick, the heavy — happy</title>
-  <path d="M40 176 H164" stroke="#1A1A1A" stroke-width="9" stroke-linecap="round"/>
-  <path d="M68 68 H132 Q150 68 150 86 V152 Q150 170 132 170 H68 Q50 170 50 152 V86 Q50 68 68 68 Z" transform="translate(4 5)" fill="#1A1A1A"/>
-  <path d="M68 68 H132 Q150 68 150 86 V152 Q150 170 132 170 H68 Q50 170 50 152 V86 Q50 68 68 68 Z" fill="#FF5C3A" stroke="#1A1A1A" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M68 112 Q79 97.3 90 112" fill="none" stroke="#1A1A1A" stroke-width="4" stroke-linecap="round"/>
-  <path d="M110 112 Q121 97.3 132 112" fill="none" stroke="#1A1A1A" stroke-width="4" stroke-linecap="round"/>
-  <path d="M68 94.5 Q79 87 90 94.5" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
-  <path d="M110 94.5 Q121 87 132 94.5" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
-  <path d="M85.7 137 Q100 159.3 114.3 137 Z" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M68 78 H132 Q150 78 150 96 V162 Q150 180 132 180 H68 Q50 180 50 162 V96 Q50 78 68 78 Z" transform="translate(4 5)" fill="#1A1A1A"/>
+  <path d="M68 78 H132 Q150 78 150 96 V162 Q150 180 132 180 H68 Q50 180 50 162 V96 Q50 78 68 78 Z" fill="#FF5C3A" stroke="#1A1A1A" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M68 122 Q79 107.3 90 122" fill="none" stroke="#1A1A1A" stroke-width="4" stroke-linecap="round"/>
+  <path d="M110 122 Q121 107.3 132 122" fill="none" stroke="#1A1A1A" stroke-width="4" stroke-linecap="round"/>
+  <path d="M68 104.5 Q79 97 90 104.5" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M110 104.5 Q121 97 132 104.5" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M85.7 147 Q100 169.3 114.3 147 Z" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/>
 </svg>

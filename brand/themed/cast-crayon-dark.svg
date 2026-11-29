@@ -13,16 +13,15 @@
   <path d="M72 97.2 Q84 93.6 96 97.2" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
   <path d="M104 97.2 Q116 93.6 128 97.2" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
   <path d="M90 143 Q100 151 110 143" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/></g>
-  <g transform="translate(235,20)"><path d="M40 176 H164" stroke="#F4EFFF" stroke-width="9" stroke-linecap="round"/>
-  <path d="M68 68 H132 Q150 68 150 86 V152 Q150 170 132 170 H68 Q50 170 50 152 V86 Q50 68 68 68 Z" transform="translate(4 5)" fill="#F4EFFF"/>
-  <path d="M68 68 H132 Q150 68 150 86 V152 Q150 170 132 170 H68 Q50 170 50 152 V86 Q50 68 68 68 Z" fill="#D9D0F0" stroke="#F4EFFF" stroke-width="5" stroke-linejoin="round"/>
-  <circle cx="79" cy="110" r="11" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3.4"/>
-  <circle cx="79" cy="111.1" r="6.2" fill="#1A1A1A"/>
-  <circle cx="121" cy="110" r="11" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3.4"/>
-  <circle cx="121" cy="111.1" r="6.2" fill="#1A1A1A"/>
-  <path d="M68 93.2 Q79 89.6 90 93.2" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
-  <path d="M110 93.2 Q121 89.6 132 93.2" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
-  <path d="M89 140 Q100 148.8 111 140" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/></g>
+  <g transform="translate(235,20)"><path d="M68 78 H132 Q150 78 150 96 V162 Q150 180 132 180 H68 Q50 180 50 162 V96 Q50 78 68 78 Z" transform="translate(4 5)" fill="#F4EFFF"/>
+  <path d="M68 78 H132 Q150 78 150 96 V162 Q150 180 132 180 H68 Q50 180 50 162 V96 Q50 78 68 78 Z" fill="#D9D0F0" stroke="#F4EFFF" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="79" cy="120" r="11" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3.4"/>
+  <circle cx="79" cy="121.1" r="6.2" fill="#1A1A1A"/>
+  <circle cx="121" cy="120" r="11" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3.4"/>
+  <circle cx="121" cy="121.1" r="6.2" fill="#1A1A1A"/>
+  <path d="M68 103.2 Q79 99.6 90 103.2" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M110 103.2 Q121 99.6 132 103.2" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M89 150 Q100 158.8 111 150" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/></g>
   <g transform="translate(450,20)"><path d="M28 96 H52" fill="none" stroke="#F4EFFF" stroke-width="5" stroke-linecap="round"/>
   <path d="M20 110 H48" fill="none" stroke="#F4EFFF" stroke-width="5" stroke-linecap="round"/>
   <path d="M28 124 H52" fill="none" stroke="#F4EFFF" stroke-width="5" stroke-linecap="round"/>

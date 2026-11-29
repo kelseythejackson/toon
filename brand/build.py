@@ -32,14 +32,15 @@ EGG = 'M68 110 C68 86 92 74 116 74 C142 74 156 92 156 110 C156 130 140 146 114 1
 # ── the cast (200 × 200 design space, ground at y = 180) ───────────────────
 # face: cx, ey (eye line), gap (between eye centers), r (eye radius), brow (lift above the eye line),
 #       mouth_y, mouth_w, lw (feature line width), look (default glance, -1…1)
-# box:  the drawing's bounds for the canvas demos (top and bottom include feet, base and curl-free body)
+# box:  the drawing's bounds for the canvas demos (top and bottom include feet and the curl-free body)
 CHARS = {
     'dot': dict(name='Dot', role='the lead', body=circle_d(100, 123, 48), feet=[84, 116], curl=(98, 78),
                 face=dict(cx=100, ey=115, gap=32, r=12, brow=19, mouth_y=143, mouth_w=10, lw=3.4),
                 box=dict(cx=100, top=75, bottom=183)),
-    'brick': dict(name='Brick', role='the heavy', body=rrect_d(50, 68, 100, 102, 18), base=True,
-                  face=dict(cx=100, ey=110, gap=42, r=11, brow=18, mouth_y=140, mouth_w=11, lw=3.4),
-                  box=dict(cx=100, top=68, bottom=180.5)),
+    # Brick has no feet: its square body sits right on the ground. The box keeps its old top so demos draw it at the same size.
+    'brick': dict(name='Brick', role='the heavy', body=rrect_d(50, 78, 100, 102, 18),
+                  face=dict(cx=100, ey=120, gap=42, r=11, brow=18, mouth_y=150, mouth_w=11, lw=3.4),
+                  box=dict(cx=100, top=68, bottom=180)),
     'zip': dict(name='Zip', role='the light', body=EGG, lean=9, pivot=(112, 110), speed=True, hover=True,
                 face=dict(cx=110, ey=105, gap=26, r=11, brow=17, mouth_y=127, mouth_w=9, lw=3.4, look=1),
                 box=dict(cx=112, top=72, bottom=148)),
@@ -110,8 +111,6 @@ def character(key, mood='neutral', fill=None, ink=INK, feat=INK, mitt=None, stan
         back.append(f'<ellipse cx="110" cy="174" rx="26" ry="5" fill="{ink}" opacity=".18"/>')
     if c.get('feet'):
         back += [f'<ellipse cx="{x}" cy="177" rx="11" ry="6" fill="{ink}"/>' for x in c['feet']]
-    if c.get('base'):        # Brick sits on a thick base wider than its body: weight
-        back.append(f'<path d="M40 176 H164" stroke="{ink}" stroke-width="9" stroke-linecap="round"/>')
     if c.get('curl'):        # Dot's springy curl: curiosity
         x, y, s = *c['curl'], 1.4
         back.append(line(f'M{x} {y} C{r1(x - 2 * s)} {r1(y - 14 * s)} {r1(x + 10 * s)} {r1(y - 22 * s)} {r1(x + 16 * s)} {r1(y - 14 * s)} '
@@ -187,7 +186,7 @@ def export_canvas_shapes(path):
         b = c['box']
         d = dict(cx=b['cx'], cy=(b['top'] + b['bottom']) / 2, h=b['bottom'] - b['top'], body=c['body'], face=c['face'],
                  brand=BRAND[key], name=c['name'])
-        for k in ('feet', 'curl', 'base', 'lean', 'pivot', 'shoulders'):
+        for k in ('feet', 'curl', 'lean', 'pivot', 'shoulders'):
             if c.get(k) is not None: d[k] = c[k]
         if c.get('speed'): d['speed'] = SPEED_LINES
         if key == 'zip':     # the tip of the egg, after the lean: where follow-through speed lines attach

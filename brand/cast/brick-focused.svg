@@ -1,14 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Brick, the heavy — focused">
   <title>Brick, the heavy — focused</title>
-  <path d="M40 176 H164" stroke="#1A1A1A" stroke-width="9" stroke-linecap="round"/>
-  <path d="M68 68 H132 Q150 68 150 86 V152 Q150 170 132 170 H68 Q50 170 50 152 V86 Q50 68 68 68 Z" transform="translate(4 5)" fill="#1A1A1A"/>
-  <path d="M68 68 H132 Q150 68 150 86 V152 Q150 170 132 170 H68 Q50 170 50 152 V86 Q50 68 68 68 Z" fill="#FF5C3A" stroke="#1A1A1A" stroke-width="5" stroke-linejoin="round"/>
-  <circle cx="79" cy="110" r="11" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3.4"/>
-  <circle cx="83.2" cy="110.5" r="6.2" fill="#1A1A1A"/>
-  <circle cx="121" cy="110" r="11" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3.4"/>
-  <circle cx="125.2" cy="110.5" r="6.2" fill="#1A1A1A"/>
-  <path d="M68 97 L90 97" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
-  <path d="M110 97 L132 97" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
-  <ellipse cx="109.7" cy="143.5" rx="3.5" ry="4.4" fill="#FF9ACB" stroke="#1A1A1A" stroke-width="2"/>
-  <path d="M93.2 140 L111.9 140" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M68 78 H132 Q150 78 150 96 V162 Q150 180 132 180 H68 Q50 180 50 162 V96 Q50 78 68 78 Z" transform="translate(4 5)" fill="#1A1A1A"/>
+  <path d="M68 78 H132 Q150 78 150 96 V162 Q150 180 132 180 H68 Q50 180 50 162 V96 Q50 78 68 78 Z" fill="#FF5C3A" stroke="#1A1A1A" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="79" cy="120" r="11" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3.4"/>
+  <circle cx="83.2" cy="120.5" r="6.2" fill="#1A1A1A"/>
+  <circle cx="121" cy="120" r="11" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="3.4"/>
+  <circle cx="125.2" cy="120.5" r="6.2" fill="#1A1A1A"/>
+  <path d="M68 107 L90 107" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M110 107 L132 107" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
+  <ellipse cx="109.7" cy="153.5" rx="3.5" ry="4.4" fill="#FF9ACB" stroke="#1A1A1A" stroke-width="2"/>
+  <path d="M93.2 150 L111.9 150" fill="none" stroke="#1A1A1A" stroke-width="3.4" stroke-linecap="round"/>
 </svg>
