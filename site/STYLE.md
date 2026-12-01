@@ -1,6 +1,6 @@
 # toon writing style
 
-For anyone writing docs pages, demo text, recipes, the README or the changelog. This file comes from the content audit (`docs/audits/CONTENT-AUDIT.md`, decisions of 9 Nov 2026).
+For anyone writing docs pages, demo text, recipes, the README or the changelog. This file comes from the content audit (`docs/audits/CONTENT-AUDIT.md`, decisions of 9 Nov 2026) and the copy review of 1 Dec 2026 ("Sounding like a person" below).
 
 ## Who it's for
 
@@ -24,7 +24,7 @@ Front-end developers adding motion to an interface, creative coders working on `
 - Use **you** and the imperative: "Add `.toon-press` to any button."
 - Name the goal before the technique: "To make a button feel pressable, add…"
 - Define an animation term the first time it appears on a page, in brackets: "on twos (holding each drawing for two frames)".
-- Say *viewer* (or *user*), not *the audience*.
+- Say *viewer* for the person watching an animation ("when the viewer's system asks for reduced motion"), not *the audience*, *reader* or *user*.
 - Give units every time: tweens in **ms**, ticker and physics in **seconds**, velocity in **px/s**.
 - Use the cast as examples, at most once per section. Characters appear in demos and intros, never inside instructions.
 - Use **sentence case** for every heading, title, label and demo `<h1>`.
@@ -39,6 +39,18 @@ Front-end developers adding motion to an interface, creative coders working on `
 - Don't stack more than two inline code spans in one clause. Use a table instead.
 - Don't use marketing superlatives: blazing, beautiful, effortless, magical.
 
+## Sounding like a person
+
+Generated-sounding copy rarely uses banned words. It hides in patterns: three abstract adjectives in a row, an opener that announces the page, a recap of what the reader just did. These rules catch them.
+
+- **Give the number, not the adjective.** "Dips to 91%", not "subtle". "520 lines", not "tiny". If you can't measure it, describe what moves.
+- **One sentence per mechanic.** Say what the class or function does, then what to tune: "Put `.toon-follow` on the list. Each item arrives 70 ms after the one above."
+- **Use a concrete image for a quality.** A tennis ball, a bowling ball, a balloon. Never a list of three abstract adjectives ("spontaneous, fluid, hard to plan"), and never two lists that mirror each other.
+- **Start with the content.** No "Here is…", "This page covers…" or "Animation has its own vocabulary". Don't recap what the reader just did ("You've made a ball bounce…"). The first sentence does work.
+- **Don't say what a table or list below already says.** Let it speak.
+- **Keep the honest limits.** "Not in toon", "Known gaps" and "on canvas the decision is yours" build trust. State them plainly, without apology or hedging.
+- **Prefer plain verbs to stock phrases:** "animated by one class", not "brought to life by"; "the code is the page's real script", not "what you see is what runs".
+
 ## Terms
 
 | Use | Not |
@@ -50,8 +62,10 @@ Front-end developers adding motion to an interface, creative coders working on `
 | straight ahead (noun); straight-ahead (adjective) | |
 | demo (the live thing on a page); example page (the HTML file) | |
 | preset (a CSS class that animates); modifier (a class that changes presets) | utility, effect class |
-| `toon.css` / `toon.js` (the files); the CSS module / the Canvas module (the halves); CSS API / Canvas API (the reference pages only) | |
-| viewer, user | audience (except when talking about film) |
+| `toon.css` / `toon.js` (the files); the CSS presets / the Canvas API (the two halves, and their reference pages) | the CSS module, the Canvas module, Canvas toolkit |
+| With HTML (the page of ordinary elements, in navigation and links); the HTML examples (in running text) | everyday HTML, everyday example, HTML page |
+| toon is for motion with weight, in interface elements and characters | "only for characters", "only for UI" |
+| viewer (the person watching an animation); you (the developer) | audience (except when talking about film), reader, user |
 | Dot, Brick, Zip, Loop (the cast, capitalized, no pronouns) | it/he/she for a character |
 
 ## Code samples
@@ -87,7 +101,7 @@ The example files sit in `examples/` next to the demo: `NN-name-css.html` and `N
 
 ## Demos
 
-- An intro paragraph says what you're looking at, in one or two plain sentences.
+- An intro paragraph says what you're looking at, in one or two plain sentences: full sentences, not fragments, and not the principle's theory again (the page already has it).
 - Any interaction goes in a visible hint under the canvas (`<p class="demo-try">`), not in the intro (the docs hide the intro when they embed a demo). Start it with the action itself ("Press and hold…", "Move your pointer…"), with no label in front.
 - Every canvas has `role="img"` and an `aria-label` that describes what moves.
 - Every canvas action also has a real `<button>` (or a slider). Clicking the canvas can stay as a shortcut.

@@ -5,9 +5,9 @@ description: "Scripted effects with toon.js that combine several principles: a c
 
 import Recipe from '../../components/Recipe.astro';
 
-Each recipe uses `toon.js` and combines several principles in one script. For one class on an ordinary element, see [HTML](../everyday-html/).
+Each recipe uses `toon.js` and combines several principles in one script. For one class on an ordinary element, see [With HTML](../everyday-html/).
 
-Each recipe runs on the screen, and **Show code** opens its code. The snippets are read from the example pages in `examples/recipes/`, so what you see is what runs. Only the page styling (the panel, fonts and theme colors) is left out.
+Each recipe runs on the screen, and **Show code** opens its code. The code is the page's real script, without the page styling (the panel, fonts and theme colors).
 
 ## A character jump, scripted
 
@@ -23,7 +23,7 @@ This uses [anticipation](../principles/anticipation/), [squash and stretch](../p
 
 ## Respect reduced motion on canvas
 
-`toon.css` handles reduced motion for you, and `data-motion="play"` on an ancestor lets a reader opt back in. On canvas, check the media query yourself and either jump to the end state or slow decorative motion right down:
+`toon.css` handles reduced motion for you, and `data-motion="play"` on an ancestor lets the viewer opt back in. On canvas, check the media query yourself and either jump to the end state or slow decorative motion right down:
 
 <Recipe file="reduced-motion.html" join before={'<script src="toon.js"></script>'} />
 

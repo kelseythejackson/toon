@@ -4,7 +4,7 @@ description: Every function and class on window.Toon.
 sidebar: { order: 2 }
 ---
 
-The reference for the Canvas module, `toon.js`. Every section ends with links to the demos and recipes that use it.
+The reference for the Canvas API in `toon.js`. Every section ends with links to the demos and recipes that use it.
 
 ```html
 <script src="toon.js"></script>             <!-- window.Toon -->

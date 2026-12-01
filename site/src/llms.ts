@@ -96,5 +96,5 @@ export function pageMarkdown(p: Page, root: URL): string {
   return head.join('\n') + '\n\n' + toMarkdown(p.body ?? '', url, root);
 }
 
-export const SUMMARY = 'The 12 basic principles of animation as CSS classes (toon.css) and a small Canvas toolkit ' +
+export const SUMMARY = 'The 12 basic principles of animation as CSS presets (toon.css) and a small Canvas API ' +
   '(toon.js): 520 lines, no dependencies, no build step. npm package: toon-principles.';

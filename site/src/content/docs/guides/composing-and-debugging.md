@@ -9,13 +9,13 @@ sidebar:
 
 Presets use the individual transform properties (translate, scale and rotate), so they don't overwrite your `transform`. Two presets that both set `animation` must go on nested elements.
 
-## Mistakes explain themselves
+## Clear error messages
 
 Load `toon.debug.js` while you develop: after `toon.js` as a script, or imported before `toon.mjs`. Wrong arguments then throw a message like `toon.arc: end point must be { x, y } numbers`, instead of failing deep inside or drawing nothing. See [Errors and debugging](../../api/canvas/#errors-and-debugging).
 
 ## Reduced motion
 
-`toon.css` turns animation off when the reader's system asks for reduced motion. On canvas that decision is yours; see the [reduced-motion recipe](../../recipes/#respect-reduced-motion-on-canvas).
+`toon.css` turns animation off when the viewer's system asks for reduced motion. On canvas that decision is yours; see the [reduced-motion recipe](../../recipes/#respect-reduced-motion-on-canvas).
 
 ## If nothing moves
 

@@ -11,9 +11,9 @@ Look up what you're trying to do, then use the CSS class or Canvas function next
 
 | I want to… | CSS | Canvas |
 |---|---|---|
-| [Make a button feel physical](../principles/anticipation/)<br/><small>Anticipation, with an [everyday example](../everyday-html/#a-button-that-squashes)</small> | `.toon-press` | — |
+| [Make a button feel physical](../principles/anticipation/)<br/><small>Anticipation, with an [HTML example](../everyday-html/#a-button-that-squashes)</small> | `.toon-press` | — |
 | [Give a card or button a wind-up on hover](../principles/anticipation/)<br/><small>Anticipation</small> | `.toon-anticipate` | — |
-| [Animate a list in, item by item (staggered entrance)](../principles/follow-through/)<br/><small>Follow-through, with an [everyday example](../everyday-html/#a-list-that-settles-in)</small> | `.toon-follow` on the list | `stagger(items, fn, { each })` |
+| [Animate a list in, item by item (staggered entrance)](../principles/follow-through/)<br/><small>Follow-through, with an [HTML example](../everyday-html/#a-list-that-settles-in)</small> | `.toon-follow` on the list | `stagger(items, fn, { each })` |
 | [Bring in one element: modal, toast, card](../principles/appeal/)<br/><small>Appeal</small> | `.toon-pop-in` or `.toon-settle` | `tween` with `ease.outBack` |
 | [Highlight one item and dim the rest](../principles/staging/)<br/><small>Staging</small> | `.toon-stage` with `.is-featured`, or `.toon-spotlight` | `stage.spotlight(x, y, r)` |
 | [Show that something is waiting or alive (loading, idle)](../principles/appeal/)<br/><small>Appeal and [Secondary action](../principles/secondary-action/)</small> | `.toon-bob`, `.toon-breathe`, `.toon-bounce` | `breathe(t)`, `wave(t)` |
@@ -47,7 +47,7 @@ Look up what you're trying to do, then use the CSS class or Canvas function next
 
 ## Not in toon
 
-toon is about *character* motion. For these, reach for another tool or a few lines of your own CSS:
+toon is about motion with weight, for interface elements and for characters. For these, reach for another tool or a few lines of your own CSS:
 
 - **Loading spinners and skeleton screens:** a plain `rotate` or shimmer keyframe. Use `.toon-bob` or `.toon-breathe` if you want an idle indicator with personality.
 - **Scroll-driven timelines:** CSS `animation-timeline: view()`, or a scroll library.

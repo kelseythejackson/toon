@@ -31,7 +31,7 @@ export default defineConfig({
       title: 'toon',
       logo: { src: './src/assets/toon-mark.svg', alt: '' },
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/kelseythejackson/toon' }],
-      description: "The 12 basic principles of animation as a tiny, zero-dependency CSS + Canvas library.",
+      description: "The 12 basic principles of animation as CSS presets and a Canvas API: 520 lines, no dependencies.",
       // toon.css is bundled straight from the library source, so the docs always match it.
       customCss: [
         '../src/toon.css', './src/styles/custom.css',

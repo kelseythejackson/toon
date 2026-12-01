@@ -3,7 +3,7 @@
 toon is a tiny (520 lines), zero-dependency library for motion that feels alive: squash and stretch, anticipation, follow-through, arcs and the rest of the 12 basic principles of animation. It has two halves that work together or alone:
 
 - **`src/toon.css`**: presets you add as classes (`.toon-press`, `.toon-follow`, `.toon-bounce`…) and tune with custom properties.
-- **`src/toon.js`**: a Canvas toolkit, `window.Toon`, with one shared clock, easing, tweens, key poses, arcs, squash and stretch, and spring and rope physics.
+- **`src/toon.js`**: the Canvas API, `window.Toon`, with one shared clock, easing, tweens, key poses, arcs, squash and stretch, and spring and rope physics.
 - **`src/toon.debug.js`** (optional, for development): checks every Canvas API call and explains mistakes, such as `toon.arc: end point must be { x, y } numbers`.
 
 ## Quick start
@@ -141,7 +141,7 @@ Everything else (how to use each preset and function, live demos and runnable re
 | **Your first animation** | A bouncing ball in CSS and a thrown ball on a canvas, with live results |
 | **Guides** | Using toon with frameworks, timing and units, composing and debugging, browser support |
 | **Find an effect** | "I want to…" → the class or function to use |
-| **HTML** | One class on an ordinary element: button, card, list, dialog, toast, tabs, loader… |
+| **With HTML** | One class on an ordinary element: button, card, list, dialog, toast, tabs, loader… |
 | **Recipes** | Scripted canvas effects with `toon.js`: a character jump, a throw along a path, reduced motion |
 | **The 12 principles** | One page per principle: live demo, CSS, Canvas, tuning tips |
 | **CSS API / Canvas API** | Every class, custom property, function and option, including *Errors and debugging* |

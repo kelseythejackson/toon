@@ -3,7 +3,7 @@ title: Glossary
 description: Animation and toon terms in plain words, with a link to where each one is used.
 ---
 
-Animation has its own vocabulary. Here is each term in plain words, with a link to where it's used.
+Every animation term these docs use, in plain words, with a link to where it appears.
 
 ## Animation terms
 

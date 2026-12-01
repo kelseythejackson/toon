@@ -7,7 +7,7 @@ This is the conformance statement for toon 1.2.1, last reviewed November 28, 202
 
 **This docs site targets WCAG 2.2 level AA and partially conforms.** Every check below passes on each release, but no manual audit with screen readers has been recorded yet, so this is not a claim of full conformance.
 
-**The library makes no conformance claim of its own.** `toon.css` and `toon.js` animate what you give them, so whether your page conforms depends on how you use them. toon handles some of it for you and leaves the rest to you.
+**The library makes no conformance claim of its own.** `toon.css` and `toon.js` animate what you give them, so whether your page conforms depends on how you use them.
 
 ## Accessibility: what toon does and what you do
 
